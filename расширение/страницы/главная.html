@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>bl-SteamAuth</title>
+    <link rel="stylesheet" href="../стили/основа.css" />
+    <link rel="stylesheet" href="../стили/настройки.css" />
+    <link rel="stylesheet" href="../стили/приложение.css" />
+    <script src="../скрипты/темы.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <img class="brand-logo" src="../картинки/значок-128.png" alt="" />
+        <div><strong>bl-SteamAuth</strong><small>Автор: b0ld1k</small></div>
+      </div>
+      <nav class="top-actions">
+        <div class="dropdown">
+          <button id="appLanguageButton" class="button header-control" type="button" data-menu-toggle="languageMenu" aria-controls="languageMenu" aria-expanded="false"><span data-i18n="languageAction">Язык</span></button>
+          <div id="languageMenu" class="dropdown-panel">
+            <header class="list-head"><span class="head-icon head-language" aria-hidden="true"></span><h3 class="list-title" data-i18n="languageAction">Язык</h3><button type="button" class="list-close" data-menu-close="languageMenu" data-i18n-label="closeAction"></button></header>
+            <label class="field-surface language-search" for="languageSearch"><span aria-hidden="true"></span><input id="languageSearch" class="field" autocomplete="off" /></label>
+            <div id="languageList" class="list-body"></div>
+          </div>
+        </div>
+        <div class="dropdown">
+          <button id="integrationsButton" class="button header-control" type="button" data-menu-toggle="integrationsMenu" aria-controls="integrationsMenu" aria-expanded="false"><span data-i18n="integrationsAction">Интеграции</span></button>
+          <div id="integrationsMenu" class="dropdown-panel">
+            <header class="list-head"><span class="head-icon head-link" aria-hidden="true"></span><h3 class="list-title" data-i18n="integrationsAction">Интеграции</h3><button type="button" class="list-close" data-menu-close="integrationsMenu" data-i18n-label="closeAction"></button></header>
+            <p class="dialog-note" data-i18n="comingSoon">Скоро.</p>
+          </div>
+        </div>
+        <button id="settingsButton" class="button header-control" type="button" aria-pressed="false"><span data-i18n="settingsAction">Настройки</span></button>
+      </nav>
+    </header>
+
+    <main class="shell">
+      <aside class="side">
+        <nav class="nav">
+          <span class="nav-slider" aria-hidden="true"></span>
+          <button class="button nav-item active" data-view="authenticators" type="button" aria-current="page"><span class="nav-icon" aria-hidden="true"></span><span data-i18n="navAuthenticators">Коды</span></button>
+          <button class="button nav-item" data-view="data" type="button"><span class="nav-icon" aria-hidden="true"></span><span data-i18n="navManage">Управление</span></button>
+        </nav>
+      </aside>
+
+      <section class="main-content">
+        <div class="toolbar">
+          <label class="field-surface search" for="searchInput"><span aria-hidden="true"></span><input id="searchInput" class="field" autocomplete="off" placeholder="Найти аккаунт Steam" data-i18n-ph="phSearch" /></label>
+          <button id="addAuthenticatorButton" class="primary" type="button" data-i18n="btnAddShort">Добавить</button>
+        </div>
+        <div class="timer">
+          <span data-i18n="summaryCountdown">Обновления кода через</span>
+          <span><b id="globalCountdown">30</b><span data-i18n="secondsShort"> сек.</span></span>
+          <div class="timer-bar"><i></i></div>
+        </div>
+
+        <section id="authenticatorsView" class="view active entering">
+          <div id="authenticatorsGrid" class="auth-grid"></div>
+          <div id="emptyState" class="empty-state hidden">
+            <h2 data-i18n="emptyTitle">Аутентификаторов пока нет</h2>
+            <button class="primary" data-open-add type="button" data-i18n="btnAddAuth">Добавить аутентификатор</button>
+          </div>
+          <div id="noResults" class="empty-state hidden"><h2 data-i18n="noResultsTitle">Ничего не найдено</h2></div>
+        </section>
+
+        <section id="dataView" class="view">
+          <div id="dataGrid" class="data-grid"></div>
+          <div id="dataEmpty" class="empty-state hidden"><h2 data-i18n="dataEmptyTitle">Нет аутентификаторов</h2></div>
+        </section>
+      </section>
+    </main>
+
+    <dialog id="importDialog" class="dialog">
+      <form id="importForm" class="dialog-card wide" tabindex="-1" autofocus>
+        <header class="dialog-head">
+          <h2 data-i18n="importTitle">Добавить maFile</h2>
+          <button class="dialog-close" data-close-import type="button" aria-label="Закрыть"></button>
+        </header>
+        <div
+          class="add-mode-tabs"
+          role="tablist"
+          aria-label="Add authenticator"
+        >
+          <button
+            id="importModeButton"
+            class="active"
+            type="button"
+            data-i18n="addModeImport"
+          >
+            maFile
+          </button>
+          <button id="manualModeButton" type="button" data-i18n="addModeManual">
+            Новый
+          </button>
+        </div>
+
+        <section id="importPane" class="add-pane">
+          <label for="maFileInput" data-i18n="importLabel"
+            >Выберите maFile</label
+          >
+          <label class="file-picker" for="maFileInput">
+            <input
+              id="maFileInput"
+              type="file"
+              multiple
+              accept=".maFile,.json,application/json"
+            />
+            <span class="file-picker-icon" aria-hidden="true"></span>
+            <strong id="maFileLabel" data-i18n="importPickFile"
+              >Выбрать maFile</strong
+            >
+          </label>
+          <div id="importSummary" class="selected-files-panel">
+            <div class="selected-files-inner">
+              <div class="selected-files-title"><strong data-i18n="selectedFilesTitle">Выбранные maFile</strong><span id="selectedFilesCount"></span></div>
+              <div id="selectedFilesList" class="selected-files-list"></div>
+              <div id="importDecryptRow" class="hidden">
+                <label for="importDecryptPassword" data-i18n="importDecryptLabel">Пароль maFile</label>
+                <div class="field-control password-wrap has-eye">
+                  <input id="importDecryptPassword" class="input" type="password" placeholder="Введите пароль для расшифровки" data-i18n-ph="importDecryptPh" />
+                  <button class="eye" data-password="importDecryptPassword" type="button" aria-label="Показать пароль" aria-pressed="false"></button>
+                  <button class="field-copy" data-copy-field="importDecryptPassword" data-copy-label="copyPassword" type="button" aria-label="Скопировать пароль" title="Скопировать пароль"></button>
+                </div>
+                <div id="importDecryptError" class="form-error"></div>
+                <button id="importDecryptConfirm" class="secondary" type="button" data-i18n="btnDecrypt">Расшифровать</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div id="importError" class="form-error"></div>
+        <div class="dialog-actions">
+          <button
+            id="importSubmitButton"
+            class="primary"
+            type="submit"
+            data-i18n="btnAddSubmit"
+          >
+            Добавить
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="setupDialog" class="dialog">
+      <div class="dialog-card wide setup-card" tabindex="-1" autofocus>
+        <div data-setup-step="login">
+          <header class="dialog-head">
+            <h2 data-i18n="setupLoginTitle">Войти в Steam</h2>
+            <button class="dialog-close" data-close-setup type="button" aria-label="Закрыть"></button>
+          </header>
+          <form id="setupLoginForm">
+            <label for="setupSteamLogin" data-i18n="labelSteamLogin"
+              >Логин Steam</label
+            >
+            <div class="field-control">
+              <input
+                id="setupSteamLogin"
+                class="input"
+                autocomplete="username"
+                required
+                placeholder="Ваш логин Steam"
+                data-i18n-ph="phSteamLogin"
+              />
+              <button class="field-copy" data-copy-field="setupSteamLogin" data-copy-label="copyLogin" type="button" aria-label="Скопировать логин" title="Скопировать логин"></button>
+            </div>
+            <label for="setupSteamPassword" data-i18n="labelSteamPassword"
+              >Пароль Steam</label
+            >
+            <div class="field-control password-wrap has-eye">
+              <input
+                id="setupSteamPassword"
+                class="input"
+                type="password"
+                autocomplete="current-password"
+                required
+                placeholder="Ваш пароль Steam"
+                data-i18n-ph="phSteamPassword"
+              />
+              <button
+                class="eye"
+                data-password="setupSteamPassword"
+                type="button"
+                aria-label="Показать пароль"
+                aria-pressed="false"
+              >
+              </button>
+              <button class="field-copy" data-copy-field="setupSteamPassword" data-copy-label="copyPassword" type="button" aria-label="Скопировать пароль" title="Скопировать пароль"></button>
+            </div>
+            <label for="setupSteamEmail" data-i18n="emailLabel">Почта Steam (необязательно)</label>
+            <div class="field-control"><input id="setupSteamEmail" class="input" type="email" autocomplete="email" placeholder="example@mail.com" /><button class="field-copy" data-copy-field="setupSteamEmail" data-copy-label="copyEmail" type="button" aria-label="Скопировать почту" title="Скопировать почту"></button></div>
+            <label for="setupSteamGame" data-i18n="gameLabel">Игра (необязательно)</label>
+            <div class="field-control"><input id="setupSteamGame" class="input" type="text" autocomplete="off" /><button class="field-copy" data-copy-field="setupSteamGame" data-copy-label="copyGame" type="button" aria-label="Скопировать игру" title="Скопировать игру"></button></div>
+            <div id="setupLoginError" class="form-error"></div>
+            <div class="dialog-actions setup-login-actions">
+              <button id="setupRestorePrevious" class="secondary" type="button" disabled data-i18n="btnRestorePrevious">Заполнить предыдущее</button>
+              <button
+                id="setupLoginSubmit"
+                class="primary"
+                type="submit"
+                data-i18n="btnSteamLoginSubmit"
+              >
+                Войти в Steam →
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div data-setup-step="guard" class="hidden">
+          <header class="dialog-head">
+          <button class="icon-back" data-setup-back type="button" data-i18n-label="backAction"></button>
+            <h2 id="setupGuardTitle">Код Steam Guard</h2>
+            <button class="dialog-close" data-close-setup type="button" aria-label="Закрыть"></button>
+          </header>
+          <p id="setupGuardNote" class="dialog-note">
+            Steam отправил код подтверждения. Введите его для завершения входа.
+          </p>
+          <form id="setupGuardForm">
+            <label id="setupGuardLabel" for="setupGuardCode"
+              >Код подтверждения</label
+            >
+            <div class="field-control">
+              <input
+                id="setupGuardCode"
+                class="input mono"
+                maxlength="10"
+                autocomplete="one-time-code"
+                required
+                placeholder="XXXXX"
+              />
+              <button class="field-copy" data-copy-field="setupGuardCode" data-copy-label="copyCode" type="button" aria-label="Скопировать код" title="Скопировать код"></button>
+            </div>
+            <div id="setupGuardError" class="form-error"></div>
+            <div class="resend-row">
+              <span id="setupResendNote" data-i18n="resendNote"
+                >Не получили письмо? Проверьте папку Спам.</span
+              >
+              <button
+                id="setupResendBtn"
+                class="resend-btn"
+                type="button"
+                data-i18n="btnResend"
+              >
+                Отправить повторно
+              </button>
+            </div>
+            <div class="dialog-actions">
+              <button
+                id="setupGuardSubmit"
+                class="primary"
+                type="submit"
+                data-i18n="btnConfirmArrow"
+              >
+                Подтвердить →
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div data-setup-step="sms" class="hidden">
+          <header class="dialog-head">
+            <h2 data-i18n="codeConfirmTitle">Код подтверждения</h2>
+            <button class="dialog-close" data-close-setup type="button" aria-label="Закрыть"></button>
+          </header>
+          <div id="setupSmsAccountBadge" class="setup-account-badge"></div>
+          <form id="setupSmsForm">
+            <label for="setupSmsCode" data-i18n="labelActivationCode"
+              >Код для добавления аутентификатора</label
+            >
+            <div class="field-control">
+              <input
+                id="setupSmsCode"
+                class="input mono"
+                maxlength="10"
+                autocomplete="one-time-code"
+                required
+                placeholder="XXXXX"
+              />
+              <button class="field-copy" data-copy-field="setupSmsCode" data-copy-label="copyCode" type="button" aria-label="Скопировать код" title="Скопировать код"></button>
+            </div>
+            <div id="setupSmsError" class="form-error"></div>
+            <div class="dialog-actions">
+              <button
+                id="setupSmsSubmit"
+                class="primary"
+                type="submit"
+                data-i18n="btnActivate"
+              >
+                Активировать →
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div data-setup-step="done" class="hidden">
+          <header class="dialog-head">
+            <h2 data-i18n="authAdded">Аутентификатор добавлен!</h2>
+            <button class="dialog-close" data-close-setup type="button" aria-label="Закрыть"></button>
+          </header>
+          <div id="setupDoneInfo" class="setup-done-info"></div>
+          <div class="dialog-actions">
+            <button
+              id="setupDownloadMaFile"
+              class="secondary"
+              type="button"
+              data-i18n="btnDownloadMafile"
+            >
+              ↓ Скачать maFile
+            </button>
+            <button
+              class="primary"
+              data-close-setup
+              type="button"
+              data-i18n="btnDone"
+            >
+              Готово
+            </button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="recoveryDialog" class="dialog">
+      <div class="dialog-card compact center" tabindex="-1" autofocus>
+        <header class="dialog-head">
+          <h2 data-i18n="recoveryTitle">Код восстановления</h2>
+          <button class="dialog-close" data-close-recovery type="button" aria-label="Закрыть"></button>
+        </header>
+        <div class="recovery-code-wrap">
+          <div id="recoveryCodeDisplay" class="recovery-code-display mono"></div>
+          <button id="recoveryVisibilityButton" class="eye recovery-eye" type="button" aria-label="Скрыть" aria-pressed="true"></button>
+        </div>
+        <div class="dialog-actions centered">
+          <button
+            id="recoveryCopyBtn"
+            class="primary"
+            type="button"
+            data-i18n="copyCode"
+          >
+            Скопировать код
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="actionsDialog" class="dialog">
+      <div class="dialog-card wide actions-dialog-card management-dialog" tabindex="-1" autofocus>
+        <header class="dialog-head">
+          <h2 data-i18n="actionsTitle">Действия Steam</h2>
+          <button class="dialog-close" data-close-actions type="button" aria-label="Закрыть"></button>
+        </header>
+        <p id="actionsAccount" class="actions-account selectable"></p>
+        <div id="actionsStatus" class="dialog-note" role="status"></div>
+        <div id="actionsList" class="actions-list"></div>
+        <div class="dialog-actions">
+          <button id="actionsRefresh" class="secondary" type="button" data-i18n="actionsRefresh">Обновить</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="editChoiceDialog" class="dialog">
+      <div class="dialog-card compact management-dialog" tabindex="-1" autofocus>
+        <header class="dialog-head">
+          <h2 data-i18n="editMaFile">Изменить в maFile</h2>
+          <button class="dialog-close" data-close-edit-choice type="button" aria-label="Закрыть"></button>
+        </header>
+        <p id="editChoiceAccount" class="actions-account selectable"></p>
+        <div class="edit-options">
+          <button class="secondary" data-edit-field="password" type="button" data-i18n="editPasswordOption">Пароль</button>
+          <button class="secondary" data-edit-field="email" type="button" data-i18n="editEmailOption">Почта</button>
+          <button class="secondary" data-edit-field="game" type="button" data-i18n="editGameOption">Игра</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="passwordDialog" class="dialog">
+      <div class="dialog-card compact management-dialog" tabindex="-1" autofocus>
+        <header class="dialog-head">
+          <h2 data-i18n="editMaFilePassword">Изменить пароль в maFile</h2>
+          <button class="dialog-close" data-close-password type="button" aria-label="Закрыть"></button>
+        </header>
+        <p id="passwordAccount" class="actions-account selectable"></p>
+        <p class="dialog-note" data-i18n="editMaFilePasswordNote">Пароль сохранится в расширении и попадёт в следующий скачанный maFile. Пароль Steam не меняется.</p>
+        <form id="passwordForm">
+          <label for="newMaFilePassword" data-i18n="newMaFilePasswordLabel">Новый пароль Steam</label>
+          <div class="field-control password-wrap has-eye"><input id="newMaFilePassword" class="input" type="password" autocomplete="off" required /><button class="eye" data-password="newMaFilePassword" type="button" aria-label="Показать" aria-pressed="false"></button><button class="field-copy" data-copy-field="newMaFilePassword" data-copy-label="copyPassword" type="button" aria-label="Скопировать пароль" title="Скопировать пароль"></button></div>
+          <div id="passwordError" class="form-error" role="alert"></div>
+          <div class="dialog-actions"><button id="passwordSubmit" class="primary" type="submit" data-i18n="saveMaFilePassword">Сохранить</button></div>
+        </form>
+      </div>
+    </dialog>
+
+    <dialog id="emailDialog" class="dialog">
+      <div class="dialog-card compact management-dialog" tabindex="-1" autofocus>
+        <header class="dialog-head">
+          <h2 data-i18n="editMaFileEmail">Изменить почту в maFile</h2>
+          <button class="dialog-close" data-close-email type="button" aria-label="Закрыть"></button>
+        </header>
+        <p id="emailAccount" class="actions-account selectable"></p>
+        <form id="emailForm">
+          <label for="newMaFileEmail" data-i18n="emailLabel">Почта Steam (необязательно)</label>
+          <div class="field-control"><input id="newMaFileEmail" class="input" type="email" autocomplete="email" placeholder="example@mail.com" /><button class="field-copy" data-copy-field="newMaFileEmail" data-copy-label="copyEmail" type="button" aria-label="Скопировать почту" title="Скопировать почту"></button></div>
+          <div id="emailError" class="form-error" role="alert"></div>
+          <div class="dialog-actions"><button id="emailSubmit" class="primary" type="submit" data-i18n="saveMaFilePassword">Сохранить</button></div>
+        </form>
+      </div>
+    </dialog>
+
+    <dialog id="gameDialog" class="dialog">
+      <div class="dialog-card compact management-dialog" tabindex="-1" autofocus>
+        <header class="dialog-head">
+          <h2 data-i18n="editMaFileGame">Изменить игру в maFile</h2>
+          <button class="dialog-close" data-close-game type="button" aria-label="Закрыть"></button>
+        </header>
+        <p id="gameAccount" class="actions-account selectable"></p>
+        <form id="gameForm">
+          <label for="newMaFileGame" data-i18n="gameLabel">Игра (необязательно)</label>
+          <div class="field-control"><input id="newMaFileGame" class="input" type="text" autocomplete="off" /><button class="field-copy" data-copy-field="newMaFileGame" data-copy-label="copyGame" type="button" aria-label="Скопировать игру" title="Скопировать игру"></button></div>
+          <div id="gameError" class="form-error" role="alert"></div>
+          <div class="dialog-actions"><button id="gameSubmit" class="primary" type="submit" data-i18n="saveMaFilePassword">Сохранить</button></div>
+        </form>
+      </div>
+    </dialog>
+
+    <dialog id="confirmDialog" class="dialog">
+      <div class="dialog-card compact center management-dialog" tabindex="-1" autofocus>
+        <header class="dialog-head">
+          <h2 id="confirmTitle">Подтвердите действие</h2>
+          <button id="confirmCancelButton" class="dialog-close" type="button" aria-label="Закрыть"></button>
+        </header>
+        <p id="confirmAccount" class="actions-account selectable" hidden></p>
+        <p id="confirmText" class="dialog-note">Это действие изменит данные.</p>
+        <div class="dialog-actions centered">
+          <button id="confirmAcceptButton" class="danger-button" type="button">
+            Подтвердить
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="unlinkDialog" class="dialog">
+      <div class="dialog-card compact management-dialog" tabindex="-1" autofocus>
+        <header class="dialog-head">
+          <h2 data-i18n="unlinkTitle">Отвязать аутентификатор</h2>
+          <button class="dialog-close" data-close-unlink type="button" aria-label="Закрыть"></button>
+        </header>
+        <p id="unlinkAccount" class="actions-account selectable"></p>
+        <p class="dialog-note" data-i18n="unlinkDescription">Аутентификатор будет удалён из Steam. Торговля и продажа предметов могут быть ограничены на 15 дней. Чтобы убрать аккаунт только из расширения, выберите «Удалить из списка».</p>
+        <form id="unlinkConfirmForm">
+          <div id="unlinkError" class="form-error" role="alert"></div>
+          <div class="dialog-actions"><button id="unlinkConfirmSubmit" class="danger-button" type="submit" data-i18n="unlinkConfirm">Подтвердить отвязку</button></div>
+        </form>
+      </div>
+    </dialog>
+
+    <div id="toast" class="toast" popover="manual" role="status" aria-live="polite"></div>
+    <script src="../скрипты/значки.js"></script>
+    <script src="../скрипты/интерфейс.js"></script>
+    <script src="../скрипты/настройки.js"></script>
+    <script src="../скрипты/окно-настроек.js"></script>
+    <script type="module" src="../скрипты/приложение.js"></script>
+  </body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1tuxxVoo+CGSzXDG65QYa2kSOZ/h+9xO5XVaBEbZrRSOuh84jcHRFGtETOoa5f9cmOseXwgY91QUBGFcLIW1iYiwJ4ds7MDzvGe4fko04RP9/PfFaZq0zWqMoeO2qbBwYtYvmtTfmNvXNhmZ2l+Hyp3krdxJkWeoK0EOX7QG8OOMKiy808M+EX+8AgzERK0Je3B8ZlrVW/EZdO4liQyGg3qTkc9YCd6G0YtCLazQFBScJA7aiPU7UuOfXtMTSkU5S18Pr96J+V8kXmKLCiFJ8/KQk5DKHseXMUrzxidhYXDQOI7qbSzTjhZzglkSt/TlT9kvo7KmlSlL8YNPC467gwIDAQAB",
+  "name": "bl-SteamAuth",
+  "version": "1.0.28",
+  "description": "Расширение для работы со Steam Guard: коды, подтверждения и управление maFile.",
+  "minimum_chrome_version": "109",
+  "permissions": ["storage", "downloads", "windows", "declarativeNetRequestWithHostAccess"],
+  "background": {
+    "service_worker": "расширение/скрипты/фон.js"
+  },
+  "action": {
+    "default_title": "bl-SteamAuth",
+    "default_icon": {
+      "16": "расширение/картинки/значок-16.png",
+      "32": "расширение/картинки/значок-32.png",
+      "48": "расширение/картинки/значок-48.png",
+      "128": "расширение/картинки/значок-128.png"
+    }
+  },
+  "icons": {
+    "16": "расширение/картинки/значок-16.png",
+    "32": "расширение/картинки/значок-32.png",
+    "48": "расширение/картинки/значок-48.png",
+    "128": "расширение/картинки/значок-128.png"
+  },
+  "host_permissions": [
+    "https://api.steampowered.com/*",
+    "https://steamcommunity.com/*"
+  ]
+}

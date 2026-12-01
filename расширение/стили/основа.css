@@ -1,0 +1,420 @@
+/* Шрифты только из assets/fonts/. Для целевого проекта пути: site/fonts/<семейство>/; CSS размещается в site/css/. */
+@font-face { font-family: "Manrope"; src: url("../шрифты/Manrope/Manrope-Variable.ttf") format("truetype"); font-weight: 200 800; font-style: normal; font-display: block; }
+@font-face { font-family: "Inter"; src: url("../шрифты/Inter/Inter-Variable.ttf") format("truetype"); font-weight: 100 900; font-style: normal; font-display: block; }
+@font-face { font-family: "Onest"; src: url("../шрифты/Onest/Onest-Variable.ttf") format("truetype"); font-weight: 100 900; font-style: normal; font-display: block; }
+
+/* Пример реализации дизайн-системы bl-plugin. Селекторы не навязываются проектам. */
+:root {
+  color-scheme: dark;
+  --page: #090909;
+  --panel: #111111;
+  --control: #171717;
+  --selected: #242424;
+  --border: #2e2e2e;
+  --highlight: #d4d4d4;
+  --button-border: rgba(212, 212, 212, .58);
+  --text: #f5f5f5;
+  --field-label-text: #ffffff;
+  --muted: #a3a3a3;
+  --glow: 0 0 16px rgba(255,255,255,.14), 0 5px 15px rgba(255,255,255,.10);
+  --focus-glow: 0 0 20px rgba(255,255,255,.24);
+  --field-hover-glow: 0 0 10px rgba(255,255,255,.10);
+  --field-focus-glow: 0 0 26px rgba(255,255,255,.30), 0 0 8px rgba(255,255,255,.18);
+  --field-hover-border: #ffffff;
+  --eye-bg: #212121;
+  --eye-bg-hover: #2a2a2a;
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --icon-size: 20px;
+  --icon-space: 10px;
+}
+/* тёмное-стекло */
+html[data-theme="glass"] {
+  --page: #0b0b0d;
+  --panel: rgba(30,30,34,.55);
+  --control: rgba(255,255,255,.07);
+  --selected: rgba(255,255,255,.14);
+  --border: rgba(255,255,255,.13);
+  --button-border: rgba(255,255,255,.6);
+  --eye-bg: rgba(255,255,255,.10);
+  --eye-bg-hover: rgba(255,255,255,.18);
+}
+html { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  min-height: 100vh; margin: 0; background: var(--page); color: var(--text);
+  font-family: "Inter";
+}
+button, input, select, textarea { font: inherit; }
+/* Названия, кнопки, заголовки и текст интерфейса не выделяются мышью. */
+body { -webkit-user-select: none; user-select: none; }
+/* Только реальные данные и поля ввода допускают обычное выделение и копирование. */
+:is(input, textarea, [contenteditable="true"], [data-copyable]),
+:is(input, textarea, [contenteditable="true"], [data-copyable]) * {
+  -webkit-user-select: text;
+  user-select: text;
+}
+a { color: inherit; }
+[hidden] { display: none !important; }
+.page { width: min(calc(100% - 32px), 760px); margin: 84px auto 40px; }
+.page-title, .section-title { margin: 0 0 24px; font-size: 2rem; line-height: 1.25; }
+.section-title { font-size: 1.5rem; margin: 28px 0 0; }
+.primary-nav { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+.view { display: grid; gap: 22px; max-width: 480px; }
+.action-row { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.field-group { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.field-group > label {
+  display: inline-block; width: max-content; max-width: 100%; justify-self: start;
+  line-height: 1.3; font-weight: 400; color: var(--field-label-text); cursor: default;
+}
+.card {
+  border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+  background: var(--panel);
+}
+.muted { color: var(--muted); }
+
+/* Размеры кнопки определяет сама кнопка, а не длина текста или иконка. */
+.button {
+  display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: flex-start;
+  gap: var(--icon-space); width: var(--button-width, 196px); height: var(--button-height, 46px);
+  min-width: 0; max-width: 100%; min-height: 42px; padding: 0 var(--icon-space);
+  border: 1px solid var(--border); border-radius: 8px; background: var(--control);
+  box-shadow: none; color: var(--text); text-decoration: none;
+  white-space: nowrap; font-weight: 700; cursor: pointer;
+  transition: background-color .28s ease, border-color .28s ease, box-shadow .34s var(--ease);
+}
+.button:hover, .button:active, .button.active, .button[aria-pressed="true"], .button[aria-current="page"] {
+  background: var(--selected); border-color: var(--button-border); box-shadow: var(--glow);
+}
+.button:focus-visible { outline: none; border-color: var(--button-border); box-shadow: var(--focus-glow); }
+/* Нажатие ничего не меняет: кнопка просто становится активной с теми же рамкой и свечением. */
+.button:active { transform: none; }
+.button:disabled { opacity: .5; cursor: not-allowed; }
+.button-label {
+  display: block; min-width: 0; max-width: 100%; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap;
+}
+/* Все значки используют одну геометрию, без индивидуальных сдвигов. */
+.icon {
+  display: block;
+  flex: 0 0 var(--icon-size);
+  width: var(--icon-size);
+  height: var(--icon-size);
+  margin: 0;
+  padding: 0;
+  object-fit: contain;
+  pointer-events: none;
+}
+/* Обычные файлы img из icons работают и через file://, и на сервере. */
+.icon { filter: brightness(0) invert(1); }
+/* Стрелка поворачивается внутри неизменного контейнера значка. */
+.toggle-icon { transform: rotate(0deg); transform-origin: center; transition: transform .28s var(--ease); }
+.button[aria-expanded="true"] .toggle-icon { transform: rotate(180deg); }
+
+/* Рамку рисует только единая физическая поверхность поля. */
+.field-surface {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  height: var(--field-height, 46px);
+  min-height: 46px;
+  padding: 0 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--control);
+  color: var(--text);
+  cursor: text;
+  transition: border-color .28s ease, box-shadow .34s var(--ease);
+}
+/* Наведение срабатывает по всей площади: рамка, верх, низ и боковые отступы. */
+.field-surface:hover:not(:focus-within):not(:has(.password-visibility-button:hover)) {
+  border-color: var(--field-hover-border);
+  box-shadow: var(--field-hover-glow);
+}
+/* Нажатие и ввод: белая рамка остаётся, свечение становится большим. */
+.field-surface:focus-within,
+.field-surface:active:not(:has(.password-visibility-button:active)) {
+  border-color: var(--field-hover-border);
+  box-shadow: var(--field-focus-glow);
+}
+.field-surface:has([aria-invalid="true"]) { border-color: #dc6873; }
+.field-surface.multiline { height: 110px; }
+.field-surface > .field {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 10px 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  resize: none;
+}
+.field-surface > .field:hover,
+.field-surface > .field:focus,
+.field-surface > .field:active { border: 0; outline: none; box-shadow: none; }
+.field-surface.multiline > textarea.field { resize: none; }
+
+.dropdown { position: relative; display: inline-block; }
+.dropdown-panel {
+  position: absolute; z-index: 100; top: calc(100% + 8px); left: 0;
+  width: var(--menu-width, 270px); min-width: 100%; max-width: min(320px, calc(100vw - 32px));
+  display: grid; gap: 8px; padding: 10px;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--panel);
+  box-shadow: 0 12px 30px rgba(0,0,0,.24);
+  /* Список остаётся в DOM (без hidden), поэтому плавно и открывается, и закрывается. */
+  opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(14px);
+  transition: opacity .28s var(--ease), transform .28s var(--ease), visibility 0s linear .28s;
+}
+.dropdown-panel[data-open] {
+  opacity: 1; visibility: visible; pointer-events: auto; transform: none;
+  transition-delay: 0s;
+}
+.dropdown-panel .button { width: 100%; height: 46px; justify-content: flex-start; text-align: left; }
+
+.dialog-backdrop {
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;
+  padding: 20px; background: rgba(0,0,0,.68);
+}
+.dialog-backdrop {
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .28s var(--ease), visibility 0s linear .28s;
+}
+.dialog-backdrop[data-open] { opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; }
+.dialog-panel {
+  transform: translateY(14px); transition: transform .28s var(--ease);
+}
+.dialog-backdrop[data-open] .dialog-panel { transform: none; }
+.dialog-panel {
+  display: flex; flex-direction: column; width: min(100%, 520px); max-height: calc(100dvh - 40px);
+  overflow: hidden; border: 1px solid var(--border); border-radius: 12px;
+  background: var(--panel); color: var(--text);
+}
+.dialog-header {
+  display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between;
+  gap: 16px; min-height: 76px; padding: 16px 18px 16px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.dialog-title {
+  min-width: 0; margin: 0; font-size: 1.5rem; font-weight: 700;
+  line-height: 1.2; overflow-wrap: anywhere;
+}
+.dialog-close {
+  display: inline-flex; flex: 0 0 42px; align-items: center; justify-content: center;
+  gap: 0; width: 42px; height: 42px; padding: var(--icon-space);
+  border: 1px solid var(--border); border-radius: 8px;
+  background: var(--control); color: var(--text); cursor: pointer;
+  transition: background-color .28s ease, border-color .28s ease, box-shadow .34s var(--ease);
+}
+/* Иконка крестика центрируется без дополнительных margin и transform. */
+.dialog-close .icon { margin: 0; }
+.dialog-close:hover, .dialog-close:active { background: var(--selected); border-color: var(--button-border); box-shadow: var(--glow); }
+.dialog-close:focus-visible { outline: none; border-color: var(--button-border); box-shadow: var(--focus-glow); }
+.dialog-body { flex: 1 1 auto; min-height: 0; padding: 24px; overflow-y: auto; overscroll-behavior: contain; }
+.dialog-body p:first-child { margin-top: 0; }
+.scroll, .dialog-body {
+  scrollbar-width: thin; scrollbar-color: var(--muted) transparent;
+}
+:is(.scroll, .dialog-body)::-webkit-scrollbar { width: 5px; height: 5px; }
+:is(.scroll, .dialog-body)::-webkit-scrollbar-track { background: transparent; }
+:is(.scroll, .dialog-body)::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 99px; }
+:is(.scroll, .dialog-body)::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+
+@media (hover: none), (pointer: coarse) {
+  .button:hover:not(:active):not(.active):not([aria-pressed="true"]):not([aria-current="page"]) {
+    background: var(--control); border-color: var(--border); box-shadow: none;
+  }
+  .dialog-close:hover:not(:active) { background: var(--control); border-color: var(--border); box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .button, .field-surface, .dialog-close, .toggle-icon { transition: none; }
+}
+/* Единственные разрешённые назначения шрифтов. */
+label, .field-label, .field-group > label { font-family: "Manrope"; }
+button, .button, .button-label, .dialog-title, .page-title, h1, h2, h3, h4, h5, h6, .primary-nav { font-family: "Onest"; }
+input, textarea, select, .field, .dialog-body, p, .text-content { font-family: "Inter"; }
+
+/* bl-plugin: постоянная шапка, точный цвет подписи, подсказки и кнопка видимости. */
+.project-brand { position: fixed; z-index: 40; top: 22px; left: 24px; display: inline-flex; gap: 12px; align-items: center; max-width: calc(100vw - 48px); }
+.project-avatar { display: block; width: 40px; height: 40px; padding: 8px; object-fit: contain; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; }
+.project-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: "Onest"; font-size: 19px; font-weight: 700; color: var(--text); }
+.field-group > label, label.field-label { color: var(--field-label-text); font-family: "Manrope"; font-weight: 400; }
+.field-recommendation { color: var(--muted); font-family: "Inter"; font-size: 12px; font-weight: 400; }
+.field-instruction { color: var(--muted); font-family: "Inter"; font-size: 12px; font-weight: 400; line-height: 1.5; margin: 0; }
+.field-surface.password-field { padding-right: 4px; gap: 8px; }
+.field-surface.password-field > .field { flex: 1 1 auto; width: auto; }
+.password-visibility-button {
+  display: grid; place-items: center; position: relative; align-self: center; flex: 0 0 42px;
+  width: 42px; height: 42px; padding: 0; border: 1px solid var(--border);
+  border-radius: 8px; background: var(--eye-bg); color: var(--text); cursor: pointer;
+  transition: background-color 280ms var(--ease), border-color 280ms var(--ease), box-shadow 280ms var(--ease);
+}
+/* Глазик серый (не чёрный) в покое и при наведении; эффекты как у кнопок. */
+/* Только наведение: после клика (показан/скрыт пароль) глазик не остаётся «активным». */
+.password-visibility-button:hover {
+  background: var(--eye-bg-hover); border-color: var(--button-border); box-shadow: var(--glow);
+}
+.password-visibility-button:focus-visible { outline: 2px solid var(--highlight); outline-offset: -2px; }
+.password-visibility-button .icon { position: absolute; top: 10px; left: 10px; transition: opacity 280ms var(--ease); }
+.password-visibility-button .icon-eye-off { opacity: 0; }
+.password-visibility-button[aria-pressed="true"] .icon-eye { opacity: 0; }
+.password-visibility-button[aria-pressed="true"] .icon-eye-off { opacity: 1; }
+@media (max-width: 460px) { .project-brand { top: 12px; left: 16px; } .page { margin-top: 78px; } }
+@media (prefers-reduced-motion: reduce) {
+  .password-visibility-button, .password-visibility-button .icon { transition: none; }
+}
+
+
+/* ===== bl-plugin: обязательные компоненты владельца (v3.6) ===== */
+
+/* 1. Подгонка ширины под ВСЕ языки. Блок статичен: все переводы лежат в одной ячейке сетки,
+   ширина = самый длинный перевод, видим только активный. Смена языка размеры не меняет. */
+.fit { display: inline-grid; }
+.fit > [data-lang] { grid-area: 1 / 1; visibility: hidden; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[lang="ru"] .fit > [data-lang="ru"],
+:root[lang="en"] .fit > [data-lang="en"] { visibility: visible; }
+/* Кнопка с .fit в метке не растягивается и не сжимается: ширина по самому длинному языку. */
+.button.fit-button { width: auto; flex: 0 0 auto; }
+
+/* 2. Шапка списка/окна/меню: стикер -> название -> крестик. */
+.list-head { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; border-bottom: 1px solid var(--border); }
+.list-head > .icon { flex: 0 0 var(--icon-size); }
+.list-head > .list-title { flex: 1; min-width: 0; margin: 0; font: 700 15px "Onest"; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.list-close { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 6px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--control); color: var(--text); cursor: pointer;
+  transition: background-color .28s ease, border-color .28s ease, box-shadow .34s var(--ease); }
+.list-close:hover, .list-close:active { background: var(--selected); border-color: var(--button-border); box-shadow: var(--glow); }
+.dropdown-panel > .list-head { margin: -10px -10px 0; border-radius: 12px 12px 0 0; }
+
+/* 3. Уведомление (тост): по центру внизу, строго одно, новое заменяет старое. */
+.bl-toast-host { position: fixed; z-index: 2000; left: 50%; bottom: 28px; transform: translateX(-50%); pointer-events: none; }
+.bl-toast {
+  padding: 14px 20px; border: 1px solid var(--border); border-radius: 12px;
+  background: var(--control); color: var(--text); font: 700 14px "Onest"; white-space: nowrap;
+  box-shadow: 0 10px 30px rgba(0,0,0,.45);
+  opacity: 0; transform: translateY(14px); transition: opacity .28s var(--ease), transform .28s var(--ease);
+}
+.bl-toast[data-open] { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .dropdown-panel, .dialog-backdrop, .dialog-panel, .bl-toast, .list-close { transition: none; }
+}
+
+/* 4. Выравнивание выбирает владелец (вопрос перед вёрсткой, см. owner-musts п.8). Контейнер .page всегда по центру экрана;
+   содержимое выравнивается классом: .align-center (всё по центру), .align-mixed (заголовки и кнопки по центру, поля и тексты слева), .align-left (всё слева). */
+.page { margin-left: auto; margin-right: auto; }
+.view, .card { margin-left: auto; margin-right: auto; }
+.align-center { text-align: center; }
+.align-center :is(.primary-nav, .action-row) { justify-content: center; }
+.align-center .field-group { justify-items: center; }
+.align-center .field-group > label { justify-self: center; }
+.align-center :is(.field-instruction, .dialog-body) { text-align: center; }
+.align-mixed :is(.page-title, .section-title) { text-align: center; }
+.align-mixed :is(.primary-nav, .action-row) { justify-content: center; }
+.align-left { text-align: left; }
+
+/* 5. Главные заголовки: как подпись поля (Manrope, 400, цвет подписи), просто крупнее. */
+.page-title, .section-title { font-family: "Manrope"; font-weight: 400; color: var(--field-label-text); }
+
+/* 6. Кнопка «Копировать»: квадрат только с иконкой copy.svg, размер от размера копируемого текста (em). */
+.copy-row { display: inline-flex; align-items: center; gap: .5em; font-size: 14px; line-height: 1.5; }
+.bl-copy-button {
+  display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 2em; height: 2em; padding: 0; border: 1px solid var(--border); border-radius: .5em;
+  background: var(--control); color: var(--text); cursor: pointer;
+  transition: background-color .28s ease, border-color .28s ease, box-shadow .34s var(--ease);
+}
+.bl-copy-button .icon { width: 1.15em; height: 1.15em; flex: none; }
+.bl-copy-button:hover, .bl-copy-button:active { background: var(--selected); border-color: var(--button-border); box-shadow: var(--glow); }
+
+/* 7. Флаги цветные: никакого перекрашивания. Только Twemoji SVG, класс .flag (не .icon). */
+.flag { display: block; flex: 0 0 var(--icon-size); width: var(--icon-size); height: var(--icon-size); margin: 0; object-fit: contain; pointer-events: none; filter: none !important; }
+
+/* 8. Чекбокс: скруглённый квадрат с галочкой, подпись справа, стоит слева под нужным полем (не по центру). */
+.bl-check { position: relative; display: inline-flex; align-items: center; gap: 10px; justify-self: start; align-self: start; width: max-content; max-width: 100%; text-align: left; cursor: pointer; font-family: "Manrope"; color: var(--field-label-text); }
+.bl-check > input { position: absolute; opacity: 0; width: 0; height: 0; margin: 0; }
+.bl-check-box { display: grid; place-items: center; flex: 0 0 22px; width: 22px; height: 22px; border: 1px solid var(--border); border-radius: 6px; background: var(--control);
+  transition: border-color .28s ease, box-shadow .34s var(--ease), background-color .28s ease; }
+.bl-check-box .icon { width: 14px; height: 14px; opacity: 0; transition: opacity .28s var(--ease); }
+.bl-check:hover .bl-check-box { border-color: var(--field-hover-border); box-shadow: var(--field-hover-glow); }
+.bl-check > input:checked + .bl-check-box { border-color: var(--field-hover-border); box-shadow: var(--field-hover-glow); }
+.bl-check > input:checked + .bl-check-box .icon { opacity: 1; }
+.bl-check > input:focus-visible + .bl-check-box { box-shadow: var(--field-focus-glow); }
+@media (prefers-reduced-motion: reduce) { .bl-check-box, .bl-check-box .icon { transition: none; } }
+
+/* Чекбокс перебивает общее правило .field-group > label (иначе подпись уезжает под квадрат и центрируется). */
+.field-group > label.bl-check, label.bl-check { display: inline-flex; flex-direction: row; align-items: center; justify-self: start; width: max-content; text-align: left; line-height: 1.3; }
+.bl-check > .fit, .bl-check > span:last-child { text-align: left; }
+
+/* Шапка диалога: стикер -> название -> крестик. */
+.dialog-header { justify-content: flex-start; }
+.dialog-header > .icon { flex: 0 0 var(--icon-size); }
+.dialog-header > .dialog-title { flex: 1 1 auto; }
+.dialog-header > .dialog-close { margin-left: auto; }
+
+/* 9. Шрифты только с сайта: никаких системных гарнитур и generic-fallback (sans-serif, system-ui, Arial). */
+html, body, button, input, select, textarea, option { font-family: "Inter"; font-synthesis: none; }
+
+/* 10. Большая кнопка выбора из списка: список открывается по центру под кнопкой. */
+.dropdown.wide { display: block; width: 100%; }
+.dropdown.wide > .button { width: 100%; }
+.dropdown.wide .dropdown-panel { left: 50%; translate: -50% 0; width: min(var(--menu-width, 420px), 100%); max-width: 100%; }
+
+/* 11. Свечение пунктов списка не обрезается: радиус свечения (8px) меньше отступа до края (10px). */
+:root { --list-glow: 0 0 8px rgba(255,255,255,.18); }
+.dropdown-panel { overflow: visible; }
+.list-body { display: grid; gap: 8px; margin: 0 -10px -10px; padding: 10px; max-height: min(320px, 50vh); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--muted) transparent; }
+.dropdown-panel .button:is(:hover, :active, :focus-visible, .active, [aria-pressed="true"], [aria-current="page"]) { box-shadow: var(--list-glow); }
+
+/* 12. Кнопки шапки: справа налево настройки, интеграции, язык (в разметке: язык, интеграции, настройки). Ничего другого. */
+.bl-header-actions { position: fixed; z-index: 40; top: 20px; right: 24px; display: flex; flex-direction: row; gap: 10px; }
+.bl-header-actions .button { width: auto; }
+.bl-header-actions .dropdown-panel { left: auto; right: 0; translate: none; }
+@media (max-width: 760px) {
+  .bl-header-actions { top: 11px; right: 16px; gap: 8px; }
+  .bl-header-actions > .dropdown > .button, .bl-header-actions > .button { width: 42px; height: 42px; padding: 0; justify-content: center; }
+  .bl-header-actions > .dropdown > .button > .fit, .bl-header-actions > .button > .fit { display: none; }
+  .bl-header-actions .dropdown { position: static; }
+  .bl-header-actions .dropdown-panel { top: 60px; right: 0; }
+}
+
+/* 13. Кнопки в диалоговых окнах всегда по центру, при любом выравнивании страницы. */
+.dialog-body .action-row, .dialog-footer, .dialog-panel .modal-actions { justify-content: center; justify-items: center; }
+.dialog-body > .button, .dialog-body > p > .button { display: flex; width: max-content; max-width: 100%; margin-inline: auto; }
+.dialog-panel .modal-actions .button { justify-content: center; }
+
+/* 14. Движение. Значения по умолчанию - вид «плавные»; другие виды ставит bl-themes.js. Кнопки и поля на 280 мс. */
+:root { --move: cubic-bezier(.16,1,.3,1); --move-spring: cubic-bezier(.16,1,.3,1); --enter-from: translateX(-28px); --enter-filter: blur(10px);
+  --menu-from: translateY(-14px) scale(.97); --dialog-from: translateY(40px); --page-ms: 520ms; --enter-ms: 620ms; --step-ms: 120ms;
+  --menu-ms: 380ms; --dialog-ms: 520ms; --tab-ms: 440ms; --item-ms: 420ms; --toast-ms: 460ms; --switch-ms: 320ms; --drop: var(--panel); }
+body { transition: background-color var(--page-ms) ease, color var(--page-ms) ease; }
+.dropdown-panel { transform: var(--menu-from); transition: opacity var(--menu-ms) var(--move), transform var(--menu-ms) var(--move-spring), visibility 0s linear var(--menu-ms); }
+.dialog-backdrop { transition: opacity var(--dialog-ms) var(--move), visibility 0s linear var(--dialog-ms); }
+.dialog-panel { transform: var(--dialog-from); transition: transform var(--dialog-ms) var(--move-spring); }
+.dropdown-panel[data-open], .dialog-backdrop[data-open], .dialog-backdrop[data-open] .dialog-panel { transform: none; transition-delay: 0s; }
+.bl-toast { transition: opacity var(--toast-ms) var(--move), transform var(--toast-ms) var(--move-spring); }
+/* backwards: после появления не остаётся transform и filter, иначе список из карточки уходит под соседей */
+.card { animation: bl-appear var(--enter-ms) var(--move-spring) backwards; }
+.card:has([data-open]) { position: relative; z-index: 50; }
+.card:nth-child(2) { animation-delay: var(--step-ms); } .card:nth-child(3) { animation-delay: calc(var(--step-ms) * 2); }
+@keyframes bl-appear { from { opacity: 0; transform: var(--enter-from); filter: var(--enter-filter); } to { opacity: 1; transform: none; filter: none; } }
+
+/* 15. Стекло: пятна света и прозрачные блоки. --back меняет bl-themes.js для цветного стекла. */
+html[data-theme="glass"] { --drop: rgba(28,28,32,.93); background: #0b0b0d; }
+html[data-theme="glass"] body { background: var(--back, radial-gradient(520px at 12% 18%,#4a4a52,transparent 70%), radial-gradient(600px at 88% 30%,#35353d,transparent 70%), radial-gradient(560px at 45% 95%,#2b2b30,transparent 70%), #0b0b0d); background-attachment: fixed; isolation: isolate; }
+html[data-theme="glass"] .card { backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+html[data-theme="glass"] :is(.dropdown-panel, .dialog-panel, .bl-toast) { background: var(--drop); }
+
+/* 16. Круг света за курсором (ставит bl-ui.js) */
+.bl-glow { position: fixed; left: 0; top: 0; width: 380px; height: 380px; margin: -190px; border-radius: 50%; pointer-events: none; z-index: 3000; opacity: 0; will-change: transform; transition: opacity .6s;
+  mix-blend-mode: screen; background: radial-gradient(closest-side, var(--circle, rgba(255,255,255,.06)), var(--circle-half, rgba(255,255,255,.03)) 50%, transparent); }
+html[data-theme="glass"] .bl-glow { z-index: -1; mix-blend-mode: normal; background: radial-gradient(closest-side, rgba(255,255,255,.10), rgba(255,255,255,.05) 50%, transparent); }
+.bl-glow.on { opacity: 1; }
+
+/* 17. Списки тем в настройках (bl-themes.js) */
+.bl-theme-list { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 20px; }
+.bl-theme-list .button { --button-width: 210px; }
+.bl-swatch { width: 20px; height: 20px; flex: 0 0 20px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); }
+@media (prefers-reduced-motion: reduce) { body, .card { animation: none; transition: none; } .bl-glow { display: none; } .dropdown-panel, .dialog-backdrop, .dialog-panel, .bl-toast { transition: none; } }
