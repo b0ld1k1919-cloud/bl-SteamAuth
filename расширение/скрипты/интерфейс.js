@@ -70,3 +70,23 @@
   };
   document.body ? start() : addEventListener('DOMContentLoaded', start);
 })();
+
+// Стрелка «назад» в каждой шапке окна и списка (owner-musts п.29): делает то же, что крестик.
+(() => {
+  const add = () => document.querySelectorAll('.dialog-header, .list-head').forEach(head => {
+    if (head.querySelector(':scope > .bl-back')) return;
+    const close = head.querySelector(':scope > .dialog-close, :scope > .list-close');
+    const icon = close && close.querySelector('img');
+    if (!icon) return;
+    const back = document.createElement('button');
+    back.type = 'button'; back.tabIndex = -1; back.className = 'bl-back';
+    back.setAttribute('aria-label', (document.documentElement.lang || 'ru').startsWith('en') ? 'Back' : 'Назад');
+    back.innerHTML = `<img class="icon" src="${icon.getAttribute('src').replace(/x\.svg$/, 'arrow-left.svg')}" alt="" aria-hidden="true">`;
+    back.addEventListener('click', () => close.click());
+    head.prepend(back);
+  });
+  const start = () => { add(); new MutationObserver(add).observe(document.body, { childList: true, subtree: true }); };
+  document.body ? start() : addEventListener('DOMContentLoaded', start);
+  new MutationObserver(() => document.querySelectorAll('.bl-back').forEach(b => b.setAttribute('aria-label', document.documentElement.lang.startsWith('en') ? 'Back' : 'Назад')))
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+})();

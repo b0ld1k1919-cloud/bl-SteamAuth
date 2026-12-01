@@ -1,3 +1,4 @@
+import { tr } from "../../настройки/переводы.js";
 const STEAM_CHARS = "23456789BCDFGHJKMNPQRTVWXY";
 
 function normalizeBase64(value) {
@@ -14,13 +15,13 @@ export function base64ToBytes(value) {
   try {
     binary = atob(normalized);
   } catch (_) {
-    throw new Error("Некорректный shared_secret: ожидается Base64-строка.");
+    throw new Error(tr("errBadSecret"));
   }
 
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
   if (bytes.length < 10)
-    throw new Error("shared_secret выглядит слишком коротким.");
+    throw new Error(tr("errShortSecret"));
   return bytes;
 }
 

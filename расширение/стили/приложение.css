@@ -5,7 +5,6 @@ body { min-height: 100vh; overflow-x: hidden; }
 .selectable { -webkit-user-select: text; user-select: text; }
 .selectable::selection { background: rgba(255,255,255,.24); }
 h1, h2, h3, p { margin: 0; }
-:root:not([lang="ru"]) .fit > [data-lang="en"] { visibility: visible; }
 * { scrollbar-width: thin; scrollbar-color: var(--muted) transparent; }
 
 /* значки, которые ставит значки.js */
@@ -13,19 +12,19 @@ h1, h2, h3, p { margin: 0; }
 
 /* кнопки: один вид на всё расширение */
 .primary, .secondary, .danger-button, .copy-button, .resend-btn, .nav-item, .header-control,
-.add-mode-tabs button, .field-copy, .icon-back, .selected-file-remove {
+.add-mode-tabs button, .field-copy, .selected-file-remove {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   min-height: 46px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px;
   background: var(--control); color: var(--text); font: 700 14px "Onest"; cursor: pointer;
   transition: background-color .28s ease, border-color .28s ease, box-shadow .34s var(--ease);
 }
-:is(.primary, .secondary, .danger-button, .copy-button, .resend-btn, .add-mode-tabs button, .field-copy, .icon-back, .selected-file-remove, .bl-copy-button):is(:hover, :active, :focus-visible):not(:disabled),
+:is(.primary, .secondary, .danger-button, .copy-button, .resend-btn, .add-mode-tabs button, .field-copy, .selected-file-remove, .bl-copy-button):is(:hover, :active, :focus-visible):not(:disabled),
 .add-mode-tabs button.active {
   outline: none; background: var(--selected); border-color: var(--button-border); box-shadow: var(--glow);
 }
 button:disabled { opacity: .5; cursor: not-allowed; }
 .danger-button { color: #ff8b8c; }
-.square, .icon-back.button, .icon-back { width: 46px; flex: 0 0 46px; padding: 0; }
+.square { width: 46px; flex: 0 0 46px; padding: 0; }
 
 /* шапка */
 .top { position: relative; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 86px; padding: 0 24px; border-bottom: 1px solid var(--border); background: var(--panel); }
@@ -40,8 +39,8 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .top-actions .dialog-note { padding: 4px; }
 .list-close .ui-icon, .head-icon .ui-icon { width: 16px; height: 16px; flex-basis: 16px; }
 .head-icon { display: inline-flex; }
-.field-surface.language-search, .field-surface.search { display: flex; align-items: center; gap: 10px; }
-.language-search > span, .search > span { display: inline-flex; color: var(--muted); }
+.field-surface.search { display: flex; align-items: center; gap: 10px; }
+.search > span { display: inline-flex; color: var(--muted); }
 .lang-option.button { width: 100%; flex: none; }
 .lang-option small { margin-left: auto; color: var(--muted); font: 400 12px "Inter"; }
 .language-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -55,6 +54,11 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .nav-slider { position: absolute; z-index: 1; left: 0; top: 0; width: 100%; border: 1px solid var(--button-border); border-radius: 8px; box-shadow: var(--glow); pointer-events: none;
   transition: transform var(--switch-ms) var(--move-spring); }
 .main-content { display: grid; gap: 20px; align-content: start; min-width: 0; padding: 22px 24px; }
+
+/* шапка раздела: назад -> стикер -> название */
+.section-head { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+.section-head h1 { font: 700 1.35rem "Onest"; }
+.page-icon { display: inline-flex; }
 
 /* поиск и таймер */
 .toolbar { display: flex; align-items: center; gap: 10px; }
@@ -111,7 +115,6 @@ body.in-settings .shell { display: none; }
 .dialog-head { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; margin: 0 -24px; padding: 16px 18px; border-bottom: 1px solid var(--border); background: var(--drop); }
 .dialog-head h2 { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; font: 700 1.25rem "Onest"; overflow-wrap: anywhere; }
 .dialog-head .dialog-close { order: 2; flex: 0 0 42px; width: 42px; height: 42px; padding: 0; }
-.dialog-head .icon-back { width: 42px; flex-basis: 42px; min-height: 42px; }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .dialog-note, .setup-warning, #actionsStatus { color: var(--muted); font-size: 14px; line-height: 1.5; }
 .bullet { display: block; padding-inline-start: 1em; text-indent: -1em; }

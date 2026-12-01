@@ -43,7 +43,7 @@
     ['.nav-item[data-view="authenticators"] .nav-icon', 'shield'],
     ['.nav-item[data-view="data"] .nav-icon', 'list'],
     ['#settingsButton, .head-settings', 'settings'], ['#appLanguageButton, .head-language', 'translate'],
-    ['#integrationsButton, .head-link', 'link'], ['.list-close', 'x'], ['.icon-back', 'back'],
+    ['#networkButton', 'globe'], ['.list-close', 'x'], ['.page-icon-codes', 'shield'], ['.page-icon-manage', 'list'],
     ['.search > span, .language-search > span', 'search'],
     ['#addAuthenticatorButton, [data-i18n="btnAddAuth"], [data-i18n="btnAddSubmit"]', 'plus'],
     ['[data-i18n="addModeImport"], .file-picker-icon', 'file'],

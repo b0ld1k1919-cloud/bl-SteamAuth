@@ -1,4 +1,4 @@
-// Настройки по макету-настройки: одна категория «Внешний вид» с тремя списками тем.
+// Настройки по макету-настройки: одна категория «Внешний вид», цвета и виды анимаций.
 (() => {
   const PROJECT = "bl-SteamAuth";
   const ICONS = "../картинки/значки/";
@@ -8,8 +8,7 @@
     icon: "palette",
     name: name("Внешний вид", "Appearance"),
     sections: [
-      { id: "colors", name: name("Обычный цвет", "Solid colour") },
-      { id: "glass", name: name("Стекло", "Glass") },
+      { id: "colors", name: name("Цвет", "Colour") },
       { id: "motion", name: name("Виды анимаций", "Animation style") },
     ],
   }];
@@ -28,6 +27,7 @@
 
   const button = document.getElementById("settingsButton");
   let mounted = false;
+  let openedByButton = false;
   const restoreTitle = () => {
     if (!document.body.classList.contains("in-settings")) document.title = document.body.dataset.viewTitle || PROJECT;
   };
@@ -36,15 +36,16 @@
     if (mounted) return;
     mounted = true;
     BLSettings.mount({ project: PROJECT, icons: ICONS, categories, render });
-    const back = document.createElement("button");
-    back.type = "button";
-    back.className = "button icon-back";
-    back.setAttribute("aria-label", document.documentElement.lang === "ru" ? "Назад" : "Back");
-    back.addEventListener("click", () => toggle(false));
-    document.querySelector(".bl-sub-head").prepend(back);
+    // Стрелка макета возвращает в прошлый раздел, а из настроек в начало.
+    const old = document.querySelector(".bl-sub-head .bl-back");
+    const back = old.cloneNode(true);
+    old.replaceWith(back);
+    back.addEventListener("click", () => (openedByButton ? history.back() : toggle(false)));
+    const label = () => back.setAttribute("aria-label", document.documentElement.lang === "ru" ? "Назад" : "Back");
+    label();
     // Наблюдатель создан позже наблюдателя настроек и возвращает заголовок раздела.
     new MutationObserver(() => {
-      back.setAttribute("aria-label", document.documentElement.lang === "ru" ? "Назад" : "Back");
+      label();
       restoreTitle();
     }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   }
@@ -63,6 +64,7 @@
   }
 
   function toggle(on) {
+    openedByButton = on;
     history.pushState(null, "", on ? location.hash || "#appearance/colors" : location.pathname);
     show(on);
   }

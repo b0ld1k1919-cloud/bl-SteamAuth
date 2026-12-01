@@ -1,3 +1,4 @@
+import { tr } from "../../настройки/переводы.js";
 import { base64ToBytes } from "./steam-коды.js";
 
 function pick(source, ...keys) {
@@ -17,11 +18,11 @@ export function parseMaFileText(text, options = {}) {
   try {
     parsed = JSON.parse(String(text));
   } catch (_) {
-    throw new Error("maFile содержит некорректный JSON.");
+    throw new Error(tr("errMaFileJson"));
   }
 
   if (!parsed || Array.isArray(parsed) || typeof parsed !== "object") {
-    throw new Error("maFile должен содержать один объект аутентификатора.");
+    throw new Error(tr("errMaFileObject"));
   }
 
   const accountName =
@@ -50,8 +51,8 @@ export function parseMaFileText(text, options = {}) {
   );
   const enrolled = pick(parsed, "fully_enrolled", "fullyEnrolled", "FullyEnrolled");
 
-  if (!accountName) throw new Error("Не удалось определить логин Steam.");
-  if (!sharedSecret) throw new Error("В maFile отсутствует shared_secret.");
+  if (!accountName) throw new Error(tr("errNoLogin"));
+  if (!sharedSecret) throw new Error(tr("errNoSharedSecret"));
   base64ToBytes(sharedSecret);
   if (identitySecret) base64ToBytes(identitySecret);
 
@@ -100,7 +101,7 @@ export function buildMaFile(authenticator) {
 
 export function withUpdatedMaFilePassword(authenticator, newPassword) {
   if (typeof newPassword !== "string" || !newPassword.trim())
-    throw new Error("Введите новый пароль Steam.");
+    throw new Error(tr("errNewPassword"));
   const maFileData = { ...(authenticator.maFileData || {}) };
   for (const key of ["password", "Password", "steam_password", "steamPassword"])
     delete maFileData[key];
@@ -206,7 +207,7 @@ export async function decryptMaFile(encryptedObj, password) {
     );
     return JSON.parse(new TextDecoder().decode(decrypted));
   } catch (_) {
-    throw new Error("Неверный пароль для maFile.");
+    throw new Error(tr("errMaFilePassword"));
   }
 }
 

@@ -13,24 +13,17 @@
     <header class="top">
       <div class="brand">
         <img class="brand-logo" src="../картинки/значок-128.png" alt="" />
-        <div><strong>bl-SteamAuth</strong><small>Автор: b0ld1k</small></div>
+        <div><strong>bl-SteamAuth</strong><small data-i18n="authorLine">Автор: b0ld1k</small></div>
       </div>
       <nav class="top-actions">
         <div class="dropdown">
           <button id="appLanguageButton" class="button header-control" type="button" data-menu-toggle="languageMenu" aria-controls="languageMenu" aria-expanded="false"><span data-i18n="languageAction">Язык</span></button>
           <div id="languageMenu" class="dropdown-panel">
-            <header class="list-head"><span class="head-icon head-language" aria-hidden="true"></span><h3 class="list-title" data-i18n="languageAction">Язык</h3><button type="button" class="list-close" data-menu-close="languageMenu" data-i18n-label="closeAction"></button></header>
-            <label class="field-surface language-search" for="languageSearch"><span aria-hidden="true"></span><input id="languageSearch" class="field" autocomplete="off" /></label>
+            <header class="list-head"><button class="bl-back" type="button" data-menu-close="languageMenu" data-i18n-label="backAction"><img class="icon" src="../картинки/значки/arrow-left.svg" alt="" aria-hidden="true" /></button><span class="head-icon head-language" aria-hidden="true"></span><h3 class="list-title" data-i18n="languageAction">Язык</h3><button type="button" class="list-close" data-menu-close="languageMenu" data-i18n-label="closeAction"></button></header>
             <div id="languageList" class="list-body"></div>
           </div>
         </div>
-        <div class="dropdown">
-          <button id="integrationsButton" class="button header-control" type="button" data-menu-toggle="integrationsMenu" aria-controls="integrationsMenu" aria-expanded="false"><span data-i18n="integrationsAction">Интеграции</span></button>
-          <div id="integrationsMenu" class="dropdown-panel">
-            <header class="list-head"><span class="head-icon head-link" aria-hidden="true"></span><h3 class="list-title" data-i18n="integrationsAction">Интеграции</h3><button type="button" class="list-close" data-menu-close="integrationsMenu" data-i18n-label="closeAction"></button></header>
-            <p class="dialog-note" data-i18n="comingSoon">Скоро.</p>
-          </div>
-        </div>
+        <button id="networkButton" class="button header-control" type="button"><span data-i18n="networkAction">bl в сети</span></button>
         <button id="settingsButton" class="button header-control" type="button" aria-pressed="false"><span data-i18n="settingsAction">Настройки</span></button>
       </nav>
     </header>
@@ -45,6 +38,12 @@
       </aside>
 
       <section class="main-content">
+        <header class="section-head">
+          <button class="bl-back" type="button" id="pageBack" data-i18n-label="backAction"><img class="icon" src="../картинки/значки/arrow-left.svg" alt="" aria-hidden="true" /></button>
+          <span class="page-icon page-icon-codes" aria-hidden="true"></span>
+          <span class="page-icon page-icon-manage hidden" aria-hidden="true"></span>
+          <h1 id="pageTitle">Коды</h1>
+        </header>
         <div class="toolbar">
           <label class="field-surface search" for="searchInput"><span aria-hidden="true"></span><input id="searchInput" class="field" autocomplete="off" placeholder="Найти аккаунт Steam" data-i18n-ph="phSearch" /></label>
           <button id="addAuthenticatorButton" class="primary" type="button" data-i18n="btnAddShort">Добавить</button>
@@ -74,13 +73,14 @@
     <dialog id="importDialog" class="dialog">
       <form id="importForm" class="dialog-card wide" tabindex="-1" autofocus>
         <header class="dialog-head">
+          <button class="bl-back" type="button" data-back-close data-i18n-label="backAction"><img class="icon" src="../картинки/значки/arrow-left.svg" alt="" aria-hidden="true" /></button>
           <h2 data-i18n="importTitle">Добавить maFile</h2>
-          <button class="dialog-close" data-close-import type="button" aria-label="Закрыть"></button>
+          <button class="dialog-close" data-close-import type="button" aria-label="Закрыть" data-i18n-label="closeAction"></button>
         </header>
         <div
           class="add-mode-tabs"
           role="tablist"
-          aria-label="Add authenticator"
+          aria-label="Добавление аутентификатора" data-i18n-label="addTabs"
         >
           <button
             id="importModeButton"
@@ -147,8 +147,9 @@
       <div class="dialog-card wide setup-card" tabindex="-1" autofocus>
         <div data-setup-step="login">
           <header class="dialog-head">
+          <button class="bl-back" type="button" data-back-close data-i18n-label="backAction"><img class="icon" src="../картинки/значки/arrow-left.svg" alt="" aria-hidden="true" /></button>
             <h2 data-i18n="setupLoginTitle">Войти в Steam</h2>
-            <button class="dialog-close" data-close-setup type="button" aria-label="Закрыть"></button>
+            <button class="dialog-close" data-close-setup type="button" aria-label="Закрыть" data-i18n-label="closeAction"></button>
           </header>
           <form id="setupLoginForm">
             <label for="setupSteamLogin" data-i18n="labelSteamLogin"
@@ -209,9 +210,9 @@
 
         <div data-setup-step="guard" class="hidden">
           <header class="dialog-head">
-          <button class="icon-back" data-setup-back type="button" data-i18n-label="backAction"></button>
+          <button class="bl-back" type="button" data-setup-back data-i18n-label="backAction"><img class="icon" src="../картинки/значки/arrow-left.svg" alt="" aria-hidden="true" /></button>
             <h2 id="setupGuardTitle">Код Steam Guard</h2>
-            <button class="dialog-close" data-close-setup type="button" aria-label="Закрыть"></button>
+            <button class="dialog-close" data-close-setup type="button" aria-label="Закрыть" data-i18n-label="closeAction"></button>
           </header>
           <p id="setupGuardNote" class="dialog-note">
             Steam отправил код подтверждения. Введите его для завершения входа.
@@ -260,8 +261,9 @@
 
         <div data-setup-step="sms" class="hidden">
           <header class="dialog-head">
+          <button class="bl-back" type="button" data-back-close data-i18n-label="backAction"><img class="icon" src="../картинки/значки/arrow-left.svg" alt="" aria-hidden="true" /></button>
             <h2 data-i18n="codeConfirmTitle">Код подтверждения</h2>
-            <button class="dialog-close" data-close-setup type="button" aria-label="Закрыть"></button>
+            <button class="dialog-close" data-close-setup type="button" aria-label="Закрыть" data-i18n-label="closeAction"></button>
           </header>
           <div id="setupSmsAccountBadge" class="setup-account-badge"></div>
           <form id="setupSmsForm">
@@ -295,8 +297,9 @@
 
         <div data-setup-step="done" class="hidden">
           <header class="dialog-head">
+          <button class="bl-back" type="button" data-back-close data-i18n-label="backAction"><img class="icon" src="../картинки/значки/arrow-left.svg" alt="" aria-hidden="true" /></button>
             <h2 data-i18n="authAdded">Аутентификатор добавлен!</h2>
-            <button class="dialog-close" data-close-setup type="button" aria-label="Закрыть"></button>
+            <button class="dialog-close" data-close-setup type="button" aria-label="Закрыть" data-i18n-label="closeAction"></button>
           </header>
           <div id="setupDoneInfo" class="setup-done-info"></div>
           <div class="dialog-actions">
@@ -324,8 +327,9 @@
     <dialog id="recoveryDialog" class="dialog">
       <div class="dialog-card compact center" tabindex="-1" autofocus>
         <header class="dialog-head">
+          <button class="bl-back" type="button" data-back-close data-i18n-label="backAction"><img class="icon" src="../картинки/значки/arrow-left.svg" alt="" aria-hidden="true" /></button>
           <h2 data-i18n="recoveryTitle">Код восстановления</h2>
-          <button class="dialog-close" data-close-recovery type="button" aria-label="Закрыть"></button>
+          <button class="dialog-close" data-close-recovery type="button" aria-label="Закрыть" data-i18n-label="closeAction"></button>
         </header>
         <div class="recovery-code-wrap">
           <div id="recoveryCodeDisplay" class="recovery-code-display mono"></div>
@@ -347,8 +351,9 @@
     <dialog id="actionsDialog" class="dialog">
       <div class="dialog-card wide actions-dialog-card management-dialog" tabindex="-1" autofocus>
         <header class="dialog-head">
+          <button class="bl-back" type="button" data-back-close data-i18n-label="backAction"><img class="icon" src="../картинки/значки/arrow-left.svg" alt="" aria-hidden="true" /></button>
           <h2 data-i18n="actionsTitle">Действия Steam</h2>
-          <button class="dialog-close" data-close-actions type="button" aria-label="Закрыть"></button>
+          <button class="dialog-close" data-close-actions type="button" aria-label="Закрыть" data-i18n-label="closeAction"></button>
         </header>
         <p id="actionsAccount" class="actions-account selectable"></p>
         <div id="actionsStatus" class="dialog-note" role="status"></div>
@@ -362,8 +367,9 @@
     <dialog id="editChoiceDialog" class="dialog">
       <div class="dialog-card compact management-dialog" tabindex="-1" autofocus>
         <header class="dialog-head">
+          <button class="bl-back" type="button" data-back-close data-i18n-label="backAction"><img class="icon" src="../картинки/значки/arrow-left.svg" alt="" aria-hidden="true" /></button>
           <h2 data-i18n="editMaFile">Изменить в maFile</h2>
-          <button class="dialog-close" data-close-edit-choice type="button" aria-label="Закрыть"></button>
+          <button class="dialog-close" data-close-edit-choice type="button" aria-label="Закрыть" data-i18n-label="closeAction"></button>
         </header>
         <p id="editChoiceAccount" class="actions-account selectable"></p>
         <div class="edit-options">
@@ -377,8 +383,9 @@
     <dialog id="passwordDialog" class="dialog">
       <div class="dialog-card compact management-dialog" tabindex="-1" autofocus>
         <header class="dialog-head">
+          <button class="bl-back" type="button" data-back-close data-i18n-label="backAction"><img class="icon" src="../картинки/значки/arrow-left.svg" alt="" aria-hidden="true" /></button>
           <h2 data-i18n="editMaFilePassword">Изменить пароль в maFile</h2>
-          <button class="dialog-close" data-close-password type="button" aria-label="Закрыть"></button>
+          <button class="dialog-close" data-close-password type="button" aria-label="Закрыть" data-i18n-label="closeAction"></button>
         </header>
         <p id="passwordAccount" class="actions-account selectable"></p>
         <p class="dialog-note" data-i18n="editMaFilePasswordNote">Пароль сохранится в расширении и попадёт в следующий скачанный maFile. Пароль Steam не меняется.</p>
@@ -394,8 +401,9 @@
     <dialog id="emailDialog" class="dialog">
       <div class="dialog-card compact management-dialog" tabindex="-1" autofocus>
         <header class="dialog-head">
+          <button class="bl-back" type="button" data-back-close data-i18n-label="backAction"><img class="icon" src="../картинки/значки/arrow-left.svg" alt="" aria-hidden="true" /></button>
           <h2 data-i18n="editMaFileEmail">Изменить почту в maFile</h2>
-          <button class="dialog-close" data-close-email type="button" aria-label="Закрыть"></button>
+          <button class="dialog-close" data-close-email type="button" aria-label="Закрыть" data-i18n-label="closeAction"></button>
         </header>
         <p id="emailAccount" class="actions-account selectable"></p>
         <form id="emailForm">
@@ -410,8 +418,9 @@
     <dialog id="gameDialog" class="dialog">
       <div class="dialog-card compact management-dialog" tabindex="-1" autofocus>
         <header class="dialog-head">
+          <button class="bl-back" type="button" data-back-close data-i18n-label="backAction"><img class="icon" src="../картинки/значки/arrow-left.svg" alt="" aria-hidden="true" /></button>
           <h2 data-i18n="editMaFileGame">Изменить игру в maFile</h2>
-          <button class="dialog-close" data-close-game type="button" aria-label="Закрыть"></button>
+          <button class="dialog-close" data-close-game type="button" aria-label="Закрыть" data-i18n-label="closeAction"></button>
         </header>
         <p id="gameAccount" class="actions-account selectable"></p>
         <form id="gameForm">
@@ -426,8 +435,9 @@
     <dialog id="confirmDialog" class="dialog">
       <div class="dialog-card compact center management-dialog" tabindex="-1" autofocus>
         <header class="dialog-head">
+          <button class="bl-back" type="button" data-back-close data-i18n-label="backAction"><img class="icon" src="../картинки/значки/arrow-left.svg" alt="" aria-hidden="true" /></button>
           <h2 id="confirmTitle">Подтвердите действие</h2>
-          <button id="confirmCancelButton" class="dialog-close" type="button" aria-label="Закрыть"></button>
+          <button id="confirmCancelButton" class="dialog-close" type="button" aria-label="Закрыть" data-i18n-label="closeAction"></button>
         </header>
         <p id="confirmAccount" class="actions-account selectable" hidden></p>
         <p id="confirmText" class="dialog-note">Это действие изменит данные.</p>
@@ -442,8 +452,9 @@
     <dialog id="unlinkDialog" class="dialog">
       <div class="dialog-card compact management-dialog" tabindex="-1" autofocus>
         <header class="dialog-head">
+          <button class="bl-back" type="button" data-back-close data-i18n-label="backAction"><img class="icon" src="../картинки/значки/arrow-left.svg" alt="" aria-hidden="true" /></button>
           <h2 data-i18n="unlinkTitle">Отвязать аутентификатор</h2>
-          <button class="dialog-close" data-close-unlink type="button" aria-label="Закрыть"></button>
+          <button class="dialog-close" data-close-unlink type="button" aria-label="Закрыть" data-i18n-label="closeAction"></button>
         </header>
         <p id="unlinkAccount" class="actions-account selectable"></p>
         <p class="dialog-note" data-i18n="unlinkDescription">Аутентификатор будет удалён из Steam. Торговля и продажа предметов могут быть ограничены на 15 дней. Чтобы убрать аккаунт только из расширения, выберите «Удалить из списка».</p>

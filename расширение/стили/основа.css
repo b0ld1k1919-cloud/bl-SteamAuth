@@ -27,17 +27,6 @@
   --icon-size: 20px;
   --icon-space: 10px;
 }
-/* тёмное-стекло */
-html[data-theme="glass"] {
-  --page: #0b0b0d;
-  --panel: rgba(30,30,34,.55);
-  --control: rgba(255,255,255,.07);
-  --selected: rgba(255,255,255,.14);
-  --border: rgba(255,255,255,.13);
-  --button-border: rgba(255,255,255,.6);
-  --eye-bg: rgba(255,255,255,.10);
-  --eye-bg-hover: rgba(255,255,255,.18);
-}
 html { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
 *, *::before, *::after { box-sizing: border-box; }
 body {
@@ -368,13 +357,13 @@ html, body, button, input, select, textarea, option { font-family: "Inter"; font
 .list-body { display: grid; gap: 8px; margin: 0 -10px -10px; padding: 10px; max-height: min(320px, 50vh); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--muted) transparent; }
 .dropdown-panel .button:is(:hover, :active, :focus-visible, .active, [aria-pressed="true"], [aria-current="page"]) { box-shadow: var(--list-glow); }
 
-/* 12. Кнопки шапки: справа налево настройки, интеграции, язык (в разметке: язык, интеграции, настройки). Ничего другого. */
+/* 12. Кнопки шапки: справа налево настройки, bl в сети, язык (в разметке: язык, bl в сети, настройки). Ничего другого. */
 .bl-header-actions { position: fixed; z-index: 40; top: 20px; right: 24px; display: flex; flex-direction: row; gap: 10px; }
 .bl-header-actions .button { width: auto; }
 .bl-header-actions .dropdown-panel { left: auto; right: 0; translate: none; }
 @media (max-width: 760px) {
   .bl-header-actions { top: 11px; right: 16px; gap: 8px; }
-  .bl-header-actions > .dropdown > .button, .bl-header-actions > .button { width: 42px; height: 42px; padding: 0; justify-content: center; }
+  .bl-header-actions > .dropdown > .button, .bl-header-actions > .button { flex: 0 0 42px; width: 42px; height: 42px; padding: 0; justify-content: center; }
   .bl-header-actions > .dropdown > .button > .fit, .bl-header-actions > .button > .fit { display: none; }
   .bl-header-actions .dropdown { position: static; }
   .bl-header-actions .dropdown-panel { top: 60px; right: 0; }
@@ -401,16 +390,9 @@ body { transition: background-color var(--page-ms) ease, color var(--page-ms) ea
 .card:nth-child(2) { animation-delay: var(--step-ms); } .card:nth-child(3) { animation-delay: calc(var(--step-ms) * 2); }
 @keyframes bl-appear { from { opacity: 0; transform: var(--enter-from); filter: var(--enter-filter); } to { opacity: 1; transform: none; filter: none; } }
 
-/* 15. Стекло: пятна света и прозрачные блоки. --back меняет bl-themes.js для цветного стекла. */
-html[data-theme="glass"] { --drop: rgba(28,28,32,.93); background: #0b0b0d; }
-html[data-theme="glass"] body { background: var(--back, radial-gradient(520px at 12% 18%,#4a4a52,transparent 70%), radial-gradient(600px at 88% 30%,#35353d,transparent 70%), radial-gradient(560px at 45% 95%,#2b2b30,transparent 70%), #0b0b0d); background-attachment: fixed; isolation: isolate; }
-html[data-theme="glass"] .card { backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
-html[data-theme="glass"] :is(.dropdown-panel, .dialog-panel, .bl-toast) { background: var(--drop); }
-
 /* 16. Круг света за курсором (ставит bl-ui.js) */
 .bl-glow { position: fixed; left: 0; top: 0; width: 380px; height: 380px; margin: -190px; border-radius: 50%; pointer-events: none; z-index: 3000; opacity: 0; will-change: transform; transition: opacity .6s;
   mix-blend-mode: screen; background: radial-gradient(closest-side, var(--circle, rgba(255,255,255,.06)), var(--circle-half, rgba(255,255,255,.03)) 50%, transparent); }
-html[data-theme="glass"] .bl-glow { z-index: -1; mix-blend-mode: normal; background: radial-gradient(closest-side, rgba(255,255,255,.10), rgba(255,255,255,.05) 50%, transparent); }
 .bl-glow.on { opacity: 1; }
 
 /* 17. Списки тем в настройках (bl-themes.js) */
@@ -418,3 +400,11 @@ html[data-theme="glass"] .bl-glow { z-index: -1; mix-blend-mode: normal; backgro
 .bl-theme-list .button { --button-width: 210px; }
 .bl-swatch { width: 20px; height: 20px; flex: 0 0 20px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); }
 @media (prefers-reduced-motion: reduce) { body, .card { animation: none; transition: none; } .bl-glow { display: none; } .dropdown-panel, .dialog-backdrop, .dialog-panel, .bl-toast { transition: none; } }
+
+/* 18. Кнопка «назад»: квадрат только со стрелкой (owner-musts п.29) */
+.bl-back { display: inline-grid; place-items: center; flex: 0 0 46px; width: 46px; height: 46px; padding: 0; border: 1px solid var(--border); border-radius: 8px; background: var(--control); color: var(--text); cursor: pointer;
+  transition: background-color .28s ease, border-color .28s ease, box-shadow .34s var(--ease); }
+.bl-back:hover, .bl-back:active { background: var(--selected); border-color: var(--button-border); box-shadow: var(--glow); }
+.dialog-header .bl-back { flex-basis: 42px; width: 42px; height: 42px; }
+.list-head .bl-back { flex-basis: 32px; width: 32px; height: 32px; }
+@media (prefers-reduced-motion: reduce) { .bl-back { transition: none; } }

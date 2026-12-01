@@ -9,7 +9,7 @@
     en: { search: 'Search sections', found: 'Results', close: 'Close', clear: 'Clear', none: '• Nothing found.', categories: 'Categories', sections: 'Sections' }
   };
   const escape = value => String(value).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const lang = () => ((document.documentElement.lang || 'ru').startsWith('ru') ? 'ru' : 'en');
+  const lang = () => ((document.documentElement.lang || 'ru').startsWith('en') ? 'en' : 'ru');
   const pick = (name, l = lang()) => (typeof name === 'string' ? name : name[l] ?? name.ru);
   // оба языка в одной ячейке: смена языка ничего не сдвигает (owner-musts п.4)
   const fit = name => `<span class="fit"><span data-lang="ru">${escape(pick(name, 'ru'))}</span><span data-lang="en">${escape(pick(name, 'en'))}</span></span>`;
@@ -23,7 +23,7 @@
         <nav class="bl-rail">${cats.map((c, i) => `<button type="button" tabindex="-1" class="button" data-bl-cat="${i}">${icon(c.icon)}<span class="button-label">${fit(c.name)}</span></button>`).join('')}</nav>
         <main class="bl-main">
           <header class="bl-sub">
-            <div class="bl-sub-head"><h1 class="bl-sub-title"><img class="icon" alt="" aria-hidden="true"><span></span></h1>
+            <div class="bl-sub-head"><button type="button" tabindex="-1" class="bl-back">${icon('arrow-left')}</button><h1 class="bl-sub-title"><img class="icon" alt="" aria-hidden="true"><span></span></h1>
               <div class="bl-find">${icon('search')}<input type="text" autocomplete="off"><button type="button" tabindex="-1" class="list-close">${icon('x')}</button></div></div>
             <nav class="bl-tabs"></nav>
           </header>
@@ -37,7 +37,9 @@
     const find = $('.bl-find'), input = find.querySelector('input'), wipe = find.querySelector('.list-close');
     const box = $('.bl-results'), hits = $('.bl-hits');
     const mark = Object.assign(document.createElement('i'), { className: 'bl-mark' });
-    let cat = -1, section = null;
+    let cat = -1, section = null, depth = 0; // depth: сколько переходов можно вернуть стрелкой
+    const back = $('.bl-sub-head .bl-back');
+    back.addEventListener('click', () => (depth ? history.back() : open(0)));
 
     function fade() {
       tabs.style.setProperty('--l', tabs.scrollLeft > 2 ? '48px' : '0px');
@@ -73,7 +75,7 @@
       section = c.sections.find(s => s.id === sectionId) || c.sections[0];
       tabs.querySelectorAll('.bl-tab').forEach(b => (b.dataset.blSection === section.id ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
       const hash = `#${encodeURIComponent(c.id)}/${encodeURIComponent(section.id)}`;
-      if (push && location.hash !== hash) history.pushState(null, '', hash);
+      if (push && location.hash !== hash) { if (location.hash) depth++; history.pushState(null, '', hash); }
       draw();
       replay(content);
       moveMark();
@@ -113,6 +115,7 @@
       rail.setAttribute('aria-label', t.categories);
       rail.querySelectorAll('[data-bl-cat]').forEach(b => b.setAttribute('aria-label', pick(cats[+b.dataset.blCat].name))); // на телефоне подпись скрыта
       tabs.setAttribute('aria-label', t.sections);
+      back.setAttribute('aria-label', lang() === 'en' ? 'Back' : 'Назад');
       input.placeholder = t.search;
       input.setAttribute('aria-label', t.search);
       wipe.setAttribute('aria-label', t.clear);
@@ -135,7 +138,7 @@
     tabs.addEventListener('wheel', e => { if (!e.ctrlKey && tabs.scrollWidth > tabs.clientWidth) { e.preventDefault(); tabs.scrollLeft += e.deltaY + e.deltaX; } }, { passive: false });
     main.addEventListener('scroll', () => box.hasAttribute('data-open') && place(), { passive: true });
     addEventListener('resize', () => { moveMark(); if (box.hasAttribute('data-open')) place(); });
-    addEventListener('popstate', fromHash);
+    addEventListener('popstate', () => { depth = Math.max(0, depth - 1); fromHash(); });
     new MutationObserver(() => { label(); reset(); draw(); moveMark(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
     label();

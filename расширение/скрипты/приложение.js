@@ -31,9 +31,8 @@ import { maFileSavePickerOptions, loadMaFileSaveHandle, rememberMaFileSaveHandle
 import { removeSavedAuthenticator } from "../../работа/steam/отвязка.js";
 import { prepareMaFileBatch } from "../../работа/steam/пакетный-импорт.js";
 
-import { LANG } from "../../настройки/переводы.js";
-import { languages, sortLanguagesForMenu } from "../../настройки/список-языков.js";
-import { MENU_TRANSLATIONS } from "../../настройки/переводы-меню.js";
+import { tr, setCurrentLanguage } from "../../настройки/переводы.js";
+import { languages } from "../../настройки/список-языков.js";
 import { VAULT_KEY, DEVICE_KEY, OLD_VAULT_KEY, LANG_KEY } from "../../настройки/хранилище.js";
 
 const $ = (selector) => {
@@ -43,8 +42,7 @@ const $ = (selector) => {
   return node;
 };
 const $$ = (selector) => [...document.querySelectorAll(selector)];
-const t = (key) =>
-  LANG[state.language]?.[key] ?? LANG.en[key] ?? LANG.ru[key] ?? key;
+const t = tr;
 const escapeHtml = (value) =>
   String(value ?? "").replace(
     /[&<>'"]/g,
@@ -80,11 +78,6 @@ const state = {
   lastCodePeriod: null,
   lastMaFileSaveHandle: null,
 };
-const menuText = (key) => MENU_TRANSLATIONS[state.language]?.[key]
-  || MENU_TRANSLATIONS.en[key];
-const shortLanguageCode = (code) => ({ zgh: "BER", prs: "FA", no: "NB" })[code]
-  || code.split("-")[0].toUpperCase();
-
 const els = {
   searchInput: $("#searchInput"),
   globalCountdown: $("#globalCountdown"),
@@ -135,7 +128,6 @@ const els = {
   selectedFilesCount: $("#selectedFilesCount"),
   importError: $("#importError"),
   languageButton: $("#appLanguageButton"),
-  languageSearch: $("#languageSearch"),
   languageList: $("#languageList"),
   recoveryDialog: $("#recoveryDialog"),
   actionsDialog: $("#actionsDialog"),
@@ -179,6 +171,23 @@ const els = {
   unlinkConfirmSubmit: $("#unlinkConfirmSubmit"),
   toast: $("#toast"),
 };
+
+const CLIPBOARD_CLEAR_MS = 30000;
+let clipboardTimer = null;
+
+function clearClipboard() {
+  // Без фокуса окна браузер не даёт писать в буфер: повторим, когда окно снова станет активным.
+  navigator.clipboard.writeText("").catch(() => addEventListener("focus", clearClipboard, { once: true }));
+}
+
+// secret: пароли и коды стираются из буфера, обычные данные отменяют прежнюю очистку.
+async function copyText(value, secret) {
+  await navigator.clipboard.writeText(value);
+  clearTimeout(clipboardTimer);
+  removeEventListener("focus", clearClipboard);
+  if (secret) clipboardTimer = setTimeout(clearClipboard, CLIPBOARD_CLEAR_MS);
+  showToast(t(secret ? "copiedSecret" : "codeCopied"));
+}
 
 function showToast(message) {
   const modal = document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest("dialog.dialog[open]")
@@ -241,8 +250,8 @@ async function saveVault() {
 }
 
 function applyLanguage() {
+  setCurrentLanguage(state.language);
   document.documentElement.lang = state.language;
-  document.documentElement.dir = ["ar", "he", "fa", "ur", "ps", "prs", "dv"].includes(state.language) ? "rtl" : "ltr";
   $$("[data-i18n]").forEach((node) => {
     const label = t(node.dataset.i18n);
     const icon = node.querySelector(":scope > .ui-icon");
@@ -257,16 +266,11 @@ function applyLanguage() {
   $$("[data-i18n-ph]").forEach(
     (node) => (node.placeholder = t(node.dataset.i18nPh)),
   );
-  const language =
-    languages.find((item) => item.code === state.language) ||
-    languages.find((item) => item.code === "en") ||
-    languages[0];
-  els.languageButton.title = language.native;
-  els.languageSearch.placeholder = menuText("search");
   els.recoveryVisibilityButton.setAttribute(
     "aria-label",
     t(els.recoveryVisibilityButton.getAttribute("aria-pressed") === "true" ? "hidePassword" : "showPassword"),
   );
+  $("#pageTitle").textContent = t(state.view === "data" ? "navManage" : "navAuthenticators");
   document.body.dataset.viewTitle = `${t(state.view === "data" ? "navManage" : "navAuthenticators")} / bl-SteamAuth`;
   if (!document.body.classList.contains("in-settings")) document.title = document.body.dataset.viewTitle;
   $$("[data-i18n-label]").forEach((node) => node.setAttribute("aria-label", t(node.dataset.i18nLabel)));
@@ -285,15 +289,8 @@ function applyLanguage() {
 }
 
 function renderLanguageList() {
-  const query = (els.languageSearch.value || "").trim().toLowerCase();
-  const sortedLanguages = sortLanguagesForMenu(languages);
-  els.languageList.innerHTML = sortedLanguages
-    .filter((language) => {
-      return `${language.native} ${language.russian} ${language.code} ${language.search}`
-        .toLowerCase()
-        .includes(query);
-    })
-    .map((language) => `<button class="button lang-option ${language.code === state.language ? "active" : ""}" data-lang="${language.code}" type="button" dir="ltr" title="${escapeHtml(language.russian)}"><img class="flag" src="../картинки/флаги/${language.country}.svg" alt="" loading="lazy" /><span class="language-name" dir="auto">${escapeHtml(language.native)}</span><small>${shortLanguageCode(language.code)}</small></button>`)
+  els.languageList.innerHTML = languages
+    .map((language) => `<button class="button lang-option ${language.code === state.language ? "active" : ""}" data-lang="${language.code}" type="button"><img class="flag" src="../картинки/флаги/${language.country}.svg" alt="" /><span class="language-name">${language.native}</span><small>${language.code.toUpperCase()}</small></button>`)
     .join("");
 }
 
@@ -334,6 +331,8 @@ function switchView(view) {
     if (panel.id === `${view}View`) enterView(panel);
   });
   $(".timer").classList.toggle("hidden", view !== "authenticators");
+  $(".page-icon-codes").classList.toggle("hidden", view !== "authenticators");
+  $(".page-icon-manage").classList.toggle("hidden", view !== "data");
   applyLanguage();
 }
 
@@ -400,7 +399,7 @@ function startTicker() {
   state.ticker = setInterval(tick, 1000);
 }
 
-function setLoading(button, active, text = "Загрузка…") {
+function setLoading(button, active, text = t("loading")) {
   if (!button) return;
   if (active) {
     button.dataset.oldText = button.textContent;
@@ -460,7 +459,7 @@ async function previewMaFiles(files) {
     const text = await file.text();
     let raw;
     try { raw = JSON.parse(text); }
-    catch { throw new Error(`${file.name}: maFile содержит некорректный JSON.`); }
+    catch { throw new Error(t("errFileJson", { name: file.name })); }
     const auth = isMaFileEncrypted(raw) ? null : parseMaFileText(text);
     return {
       id: makeId(), name: file.name,
@@ -480,7 +479,7 @@ async function previewMaFiles(files) {
 
 async function decryptPendingMaFile() {
   const password = els.importDecryptPassword.value;
-  if (!password) throw new Error("Введите пароль maFile.");
+  if (!password) throw new Error(t("errEnterMaFilePassword"));
   const item = state.pendingMaFiles.find((entry) => !entry.auth);
   if (!item) return;
   const decrypted = await decryptMaFile(item.raw, password);
@@ -554,14 +553,14 @@ async function handleSetupLogin(event) {
   event.preventDefault();
   saveSetupDraft();
   els.setupLoginError.textContent = "";
-  setLoading(els.setupLoginSubmit, true, "Вход в Steam…");
+  setLoading(els.setupLoginSubmit, true, t("signingIn"));
   try {
     const accountName = els.setupSteamLogin.value.trim().toLowerCase();
     const password = els.setupSteamPassword.value;
     const email = els.setupSteamEmail.value.trim();
     const game = els.setupSteamGame.value.trim();
     if (!accountName || !password)
-      throw new Error("Введите логин и пароль Steam.");
+      throw new Error(t("errEnterLogin"));
     const rsaKey = await getRsaKey(accountName);
     const encryptedPassword = rsaEncrypt(
       rsaKey.publickey_mod,
@@ -597,14 +596,14 @@ async function handleSetupLogin(event) {
       const isEmail = Boolean(emailConf);
       const assocMessage = (emailConf || totpConf).associated_message || "";
       els.setupGuardTitle.textContent = isEmail
-        ? "Код из письма Steam"
-        : "Код мобильного аутентификатора";
+        ? t("guardEmailTitle")
+        : t("guardMobileTitle");
       els.setupGuardLabel.textContent = isEmail
-        ? "Код из письма"
-        : "Код Steam Guard (5 символов)";
+        ? t("guardEmailLabel")
+        : t("guardMobileLabel");
       els.setupGuardNote.textContent = isEmail
-        ? `Steam отправил код на ${assocMessage || "ваш email"}. Введите его для завершения входа.`
-        : "Введите текущий код вашего мобильного аутентификатора (5 символов).";
+        ? t("guardEmailNote", { email: assocMessage || t("yourEmail") })
+        : t("guardMobileNote");
       state.setup.guardType = isEmail ? 2 : 3;
       setupShowStep("guard");
     } else {
@@ -624,7 +623,7 @@ async function handleSetupResend() {
     !state.setup?.accountName
   )
     return;
-  setLoading(els.setupResendBtn, true, "Отправка…");
+  setLoading(els.setupResendBtn, true, t("sending"));
   try {
     const session = await resendEmailCode(
       state.setup.accountName,
@@ -634,10 +633,10 @@ async function handleSetupResend() {
     state.setup.clientId = session.client_id;
     state.setup.requestId = session.request_id;
     els.setupResendNote.textContent =
-      "Код отправлен повторно. Проверьте почту и папку Спам.";
+      t("resentNote");
     els.setupGuardCode.value = "";
     els.setupGuardError.textContent = "";
-    showToast("Код отправлен повторно.");
+    showToast(t("resentToast"));
   } catch (error) {
     els.setupGuardError.textContent = error.message;
   } finally {
@@ -648,10 +647,10 @@ async function handleSetupResend() {
 async function handleSetupGuard(event) {
   event.preventDefault();
   els.setupGuardError.textContent = "";
-  setLoading(els.setupGuardSubmit, true, "Проверка…");
+  setLoading(els.setupGuardSubmit, true, t("checking"));
   try {
     const code = els.setupGuardCode.value.trim();
-    if (!code) throw new Error("Введите код подтверждения.");
+    if (!code) throw new Error(t("errEnterCode"));
     await steamSubmitGuardCode(
       state.setup.clientId,
       state.setup.steamId,
@@ -667,8 +666,8 @@ async function handleSetupGuard(event) {
 }
 
 async function setupPollAndAddAuth() {
-  setLoading(els.setupGuardSubmit, true, "Ожидание ответа Steam…");
-  setLoading(els.setupLoginSubmit, true, "Ожидание ответа Steam…");
+  setLoading(els.setupGuardSubmit, true, t("waitingSteam"));
+  setLoading(els.setupLoginSubmit, true, t("waitingSteam"));
   try {
     const tokenResult = await pollForToken(
       state.setup.clientId,
@@ -699,10 +698,10 @@ async function setupPollAndAddAuth() {
 async function handleSetupSms(event) {
   event.preventDefault();
   els.setupSmsError.textContent = "";
-  setLoading(els.setupSmsSubmit, true, "Активация…");
+  setLoading(els.setupSmsSubmit, true, t("activating"));
   try {
     const smsCode = els.setupSmsCode.value.trim();
-    if (!smsCode) throw new Error("Введите SMS-код.");
+    if (!smsCode) throw new Error(t("errEnterSms"));
     const addResp = state.setup.addAuthResponse;
     await steamFinalizeAuthenticator(
       state.setup.accessToken,
@@ -717,7 +716,7 @@ async function handleSetupSms(event) {
     );
     if (isDuplicateAuthenticator(state.vault.authenticators, authenticator)) {
       throw new Error(
-        `Аккаунт ${authenticator.accountName} уже добавлен в расширение.`,
+        t("errAccountExists", { name: authenticator.accountName }),
       );
     }
     state.vault.authenticators.push(addAccountNumber(state.vault, authenticator));
@@ -725,7 +724,7 @@ async function handleSetupSms(event) {
     renderAll();
     notify(t("added"), authenticator);
     state.setup.finalAuthenticator = authenticator;
-    els.setupDoneInfo.innerHTML = `<strong>${escapeHtml(authenticator.accountName)}</strong><div class="setup-done-row"><span>SteamID</span><span>${escapeHtml(authenticator.steamId || "-")}</span></div><div class="setup-done-row"><span>Код восстановления</span></div><div class="setup-recovery-code">${escapeHtml(authenticator.revocationCode)}</div><div class="setup-warning">Сохраните код восстановления в надёжном месте. Он нужен для удаления аутентификатора, если вы потеряете доступ к расширению.</div>`;
+    els.setupDoneInfo.innerHTML = `<strong>${escapeHtml(authenticator.accountName)}</strong><div class="setup-done-row"><span>SteamID</span><span>${escapeHtml(authenticator.steamId || "-")}</span></div><div class="setup-done-row"><span>${t("recoveryTitle")}</span></div><div class="setup-recovery-code">${escapeHtml(authenticator.revocationCode)}</div><div class="setup-warning">${t("recoveryWarning")}</div>`;
     setupShowStep("done");
   } catch (error) {
     els.setupSmsError.textContent = error.message;
@@ -1071,7 +1070,7 @@ function openUnlinkDialog(auth) {
 async function completeUnlink() {
   const authId = state.removal?.authId;
   const auth = state.vault.authenticators.find((item) => item.id === authId);
-  if (!auth) throw new Error("Аккаунт не найден.");
+  if (!auth) throw new Error(t("errAccountMissing"));
   await removeSavedAuthenticator(auth, removalServices, saveVault);
   state.vault.authenticators = state.vault.authenticators.filter((item) => item.id !== authId);
   await saveVault();
@@ -1095,6 +1094,12 @@ function bindEvents() {
     button.addEventListener("click", () => switchView(button.dataset.view)),
   );
   addEventListener("resize", moveSlider);
+  // Стрелка раздела: из «Управления» в начало.
+  $("#pageBack").addEventListener("click", () => switchView("authenticators"));
+  $$("[data-back-close]").forEach((button) =>
+    button.addEventListener("click", () => button.closest(".dialog-head").querySelector(".dialog-close").click()),
+  );
+  $("#networkButton").addEventListener("click", () => window.open("https://blpack.xyz", "_blank", "noopener,noreferrer"));
   document.fonts.ready.then(moveSlider);
   document.addEventListener("settingsclosed", () => requestAnimationFrame(moveSlider));
   $("#addAuthenticatorButton").addEventListener("click", openImportDialog);
@@ -1161,21 +1166,16 @@ function bindEvents() {
       return;
     }
     if (event.target.closest("[data-copy-login]")) {
-      await navigator.clipboard.writeText(auth.accountName);
-      showToast(t("codeCopied"));
+      await copyText(auth.accountName, false);
       return;
     }
     if (event.target.closest("[data-copy-password]")) {
       if (!auth.password) return;
-      await navigator.clipboard.writeText(auth.password);
-      showToast(t("codeCopied"));
+      await copyText(auth.password, true);
       return;
     }
     if (!event.target.closest("[data-copy-code]")) return;
-    await navigator.clipboard.writeText(
-      await generateSteamCode(auth.sharedSecret),
-    );
-    showToast(t("codeCopied"));
+    await copyText(await generateSteamCode(auth.sharedSecret), true);
   });
   els.actionsRefresh.addEventListener("click", () => {
     if (!state.actions?.busy && !els.actionsRefresh.classList.contains("is-refreshing")) {
@@ -1288,8 +1288,7 @@ function bindEvents() {
     if (!input) return;
     if (!input.value) { showToast(t("emptyFieldCopy")); return; }
     try {
-      await navigator.clipboard.writeText(input.value);
-      showToast(t("codeCopied"));
+      await copyText(input.value, ["copyPassword", "copyCode"].includes(button.dataset.copyLabel));
     } catch (error) {
       showToast(error.message);
     }
@@ -1315,11 +1314,6 @@ function bindEvents() {
     closeSetupDialog();
   });
 
-  els.languageButton.addEventListener("click", () => {
-    els.languageSearch.value = "";
-    renderLanguageList();
-  });
-  els.languageSearch.addEventListener("input", renderLanguageList);
   els.languageList.addEventListener("click", (event) => {
     const button = event.target.closest("[data-lang]");
     if (!button) return;
@@ -1340,15 +1334,11 @@ function bindEvents() {
     delete els.recoveryCodeDisplay.dataset.code;
   });
   els.recoveryCopyBtn.addEventListener("click", async () => {
-    await navigator.clipboard.writeText(
-      els.recoveryCodeDisplay.dataset.code || "",
-    );
-    showToast(t("codeCopied"));
+    await copyText(els.recoveryCodeDisplay.dataset.code || "", true);
   });
   const copyAccountBadge = async (badge) => {
     try {
-      await navigator.clipboard.writeText(badge.dataset.copyAccount);
-      showToast(t("codeCopied"));
+      await copyText(badge.dataset.copyAccount, false);
     } catch (error) {
       showToast(error.message);
     }
@@ -1367,7 +1357,7 @@ function bindEvents() {
     const editable = event.target instanceof Element
       ? event.target.closest("input, textarea, [contenteditable='true']") : null;
     if (editable) {
-      if (["languageSearch", "searchInput"].includes(editable.id)) event.preventDefault();
+      if (editable.id === "searchInput") event.preventDefault();
       return;
     }
     const selection = window.getSelection();

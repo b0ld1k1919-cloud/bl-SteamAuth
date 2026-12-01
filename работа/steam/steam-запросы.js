@@ -1,3 +1,4 @@
+import { tr } from "../../настройки/переводы.js";
 // ─── RSA PKCS#1 v1.5 encryption (BigInt, no external deps) ───────────────────
 
 function hexToBigInt(hex) {
@@ -28,7 +29,7 @@ function modPow(base, exp, mod) {
 function pkcs1v15Pad(message, keyLength) {
   const paddingLength = keyLength - message.length - 3;
   if (paddingLength < 8)
-    throw new Error("Пароль слишком длинный для RSA-ключа Steam.");
+    throw new Error(tr("errLongPassword"));
   const padding = new Uint8Array(paddingLength);
   let filled = 0;
   while (filled < paddingLength) {
@@ -81,7 +82,7 @@ async function post(url, params) {
       body = await response.text();
     } catch (_) {}
     throw new Error(
-      `Steam вернул ошибку ${response.status}${body ? ": " + body.slice(0, 120) : ""}`,
+      tr("errSteamHttp", { status: response.status }) + (body ? ": " + body.slice(0, 120) : ""),
     );
   }
   return response.json();
@@ -91,7 +92,7 @@ async function get(url, params) {
   const response = await fetch(`${url}?${new URLSearchParams(params)}`, {
     headers: { "User-Agent": "Valve/Steam HTTP Client 1.0" },
   });
-  if (!response.ok) throw new Error(`Steam вернул ошибку ${response.status}`);
+  if (!response.ok) throw new Error(tr("errSteamHttp", { status: response.status }));
   return response.json();
 }
 
@@ -108,7 +109,7 @@ export async function getRsaKey(accountName) {
   );
   const r = data?.response;
   if (!r?.publickey_mod)
-    throw new Error("Не удалось получить RSA-ключ. Проверьте логин Steam.");
+    throw new Error(tr("errRsaKey"));
   return r;
 }
 
@@ -134,7 +135,7 @@ export async function beginAuthSession(
   );
   const r = data?.response;
   if (!r?.client_id) {
-    throw new Error(r?.extended_error_message || "Неверный логин или пароль.");
+    throw new Error(r?.extended_error_message || tr("errBadCredentials"));
   }
   return r;
 }
@@ -175,7 +176,7 @@ export async function pollForToken(clientId, requestId, maxAttempts = 20) {
     if (i < maxAttempts - 1) await sleep(2000);
   }
   throw new Error(
-    "Превышено время ожидания ответа от Steam (40 сек). Попробуйте снова.",
+    tr("errTimeout"),
   );
 }
 
@@ -210,18 +211,18 @@ export async function addAuthenticator(accessToken, steamId, deviceId) {
   if (!r?.shared_secret) {
     if (status === 2)
       throw new Error(
-        "На этом аккаунте уже настроен мобильный аутентификатор.",
+        tr("errAlreadyHasAuth"),
       );
     if (status === 84)
       throw new Error(
-        "К аккаунту не привязан номер телефона. Добавьте телефон в настройках Steam (Account Security → Add a Phone Number).",
+        tr("errNoPhone"),
       );
     if (status === 29)
       throw new Error(
-        "Слишком много попыток. Подождите несколько минут и попробуйте снова.",
+        tr("errTooMany"),
       );
     throw new Error(
-      `Ошибка AddAuthenticator (status=${status ?? "?"}). Возможно, аккаунт не имеет привязанного телефона.`,
+      tr("errAddAuth", { status: status ?? "?" }),
     );
   }
   return r;
@@ -242,7 +243,7 @@ export async function removeAuthenticator(
   const r = data?.response;
   if (!r?.success) {
     throw new Error(
-      `Не удалось отвязать аутентификатор (status=${r?.success ?? "?"}). Проверьте код восстановления.`,
+      tr("errUnlink", { status: r?.success ?? "?" }),
     );
   }
   return r;
@@ -280,23 +281,23 @@ export async function finalizeAuthenticator(
 
     if (r?.success) return r;
     if (status === 89) {
-      throw new Error("Неверный SMS-код. Проверьте код и попробуйте снова.");
+      throw new Error(tr("errSms"));
     }
     if (status === 88) {
       throw new Error(
-        "Время действия SMS-кода истекло. Запросите новый код и попробуйте снова.",
+        tr("errSmsExpired"),
       );
     }
     // status 85 = "want more" — wrong TOTP code but SMS is ok, retry with next time slot
     if (status !== 85) {
-      lastError = new Error(`Ошибка финализации (status=${status ?? "?"}).`);
+      lastError = new Error(tr("errFinalizeStatus", { status: status ?? "?" }));
       break;
     }
     lastError = new Error(
-      "Не удалось синхронизировать время с серверами Steam. Попробуйте ещё раз.",
+      tr("errTimeSync"),
     );
   }
-  throw lastError || new Error("Финализация не удалась.");
+  throw lastError || new Error(tr("errFinalize"));
 }
 
 // ─── Steam Guard Confirmations ────────────────────────────────────────────────
@@ -362,13 +363,13 @@ function isUsableMobileToken(token, steamId) {
 
 function requireMobileToken(token, steamId) {
   const claims = tokenClaims(token);
-  if (claims?.sub !== String(steamId)) throw new Error("Токен принадлежит другому Steam-аккаунту.");
-  if (!isUsableMobileToken(token, steamId)) throw new Error("Мобильная сессия Steam истекла. Нужен вход по сохранённому паролю.");
+  if (claims?.sub !== String(steamId)) throw new Error(tr("errTokenOther"));
+  if (!isUsableMobileToken(token, steamId)) throw new Error(tr("errMobileExpired"));
 }
 
 function confirmationResponseError(data, fallback) {
   const error = new Error(data.needauth
-    ? "Сессия Steam истекла. Обновите действия для повторного входа."
+    ? tr("errSessionExpired")
     : data.message || fallback);
   if (data.needauth) error.code = "STEAM_SESSION_EXPIRED";
   return error;
@@ -380,7 +381,7 @@ export async function generateAccessTokenForApp(refreshToken, steamId) {
     steamid: steamId,
     renewal_type: "0",
   });
-  if (!data?.response?.access_token) throw new Error("Steam не выдал мобильный токен.");
+  if (!data?.response?.access_token) throw new Error(tr("errNoMobileToken"));
   return data.response.access_token;
 }
 
@@ -391,7 +392,7 @@ export async function resolveMobileAccessToken(account, services = {}, onUpdate 
     ...services,
   };
   const steamId = String(account.steamId || "");
-  if (!steamId) throw new Error("У аккаунта не указан SteamID. Добавьте maFile с идентификатором Steam.");
+  if (!steamId) throw new Error(tr("errNoSteamIdAccount"));
   const originalSession = account.maFileData?.Session || {};
   const access = originalSession.AccessToken || originalSession.access_token;
   if (isUsableMobileToken(access, steamId)) return access;
@@ -414,14 +415,14 @@ export async function resolveMobileAccessToken(account, services = {}, onUpdate 
   }
 
   if (!account.password)
-    throw new Error("Для этого аккаунта нет действующей сессии Steam и сохранённого пароля. Добавьте пароль в maFile и импортируйте его снова.");
+    throw new Error(tr("errNoSessionPassword"));
   if (!account.sharedSecret)
-    throw new Error("У аккаунта нет shared_secret для автоматического входа.");
+    throw new Error(tr("errNoSecretLogin"));
   const rsa = await deps.getRsaKey(account.accountName);
   const encrypted = deps.rsaEncrypt(rsa.publickey_mod, rsa.publickey_exp, account.password);
   const login = await deps.beginAuthSession(account.accountName, encrypted, rsa.timestamp);
   if (String(login.steamid) !== steamId)
-    throw new Error("Steam ответил от имени другого Steam-аккаунта. Действие остановлено.");
+    throw new Error(tr("errOtherAccountAction"));
   const guards = login.allowed_confirmations || [];
   if (guards.some((item) => Number(item.confirmation_type) === 3)) {
     const { generateSteamCode } = await import("./steam-коды.js");
@@ -429,9 +430,9 @@ export async function resolveMobileAccessToken(account, services = {}, onUpdate 
     const code = await (deps.generateSteamCode || generateSteamCode)(account.sharedSecret, Number(serverTime) * 1000);
     await deps.submitGuardCode(login.client_id, steamId, code, 3);
   } else if (guards.some((item) => Number(item.confirmation_type) === 2)) {
-    throw new Error("Steam запросил код из письма. Автоматический вход сейчас невозможен.");
+    throw new Error(tr("errEmailCodeNeeded"));
   } else if (guards.length) {
-    throw new Error("Steam запросил подтверждение входа на другом устройстве. Автоматический вход сейчас невозможен.");
+    throw new Error(tr("errDeviceNeeded"));
   }
   const result = await deps.pollForToken(login.client_id, login.request_id);
   refresh = result.refresh_token || refresh;
@@ -449,7 +450,7 @@ async function fetchWithAccountSession(url, steamId, accessToken) {
   requireMobileToken(accessToken, steamId);
   const dnr = globalThis.chrome?.declarativeNetRequest;
   if (!dnr?.updateSessionRules || !globalThis.chrome?.runtime?.id)
-    throw new Error("Нет доступа к отдельной сессии Steam. Перезагрузите расширение.");
+    throw new Error(tr("errDnr"));
   const nonce = crypto.randomUUID().replace(/-/g, "");
   const ruleId = (crypto.getRandomValues(new Uint32Array(1))[0] & 0x7fffffff) || 1;
   const requestUrl = new URL(url);
@@ -490,7 +491,7 @@ async function confirmationDeviceId(account) {
 export async function getConfirmations(account, accessToken) {
   const { steamId, identitySecret } = account;
   requireMobileToken(accessToken, steamId);
-  if (!identitySecret) throw new Error("У аккаунта нет identity_secret для подтверждений.");
+  if (!identitySecret) throw new Error(tr("errNoIdentity"));
   const time = await getSteamTimeForConf();
   const confKey = await generateConfKey(identitySecret, time, "conf");
   const response = await fetchWithAccountSession(
@@ -509,16 +510,16 @@ export async function getConfirmations(account, accessToken) {
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const data = await response.json();
   if (!data.success)
-    throw confirmationResponseError(data, "Не удалось получить подтверждения.");
+    throw confirmationResponseError(data, tr("errLoadConfirmations"));
   return Array.isArray(data.conf) ? data.conf : [];
 }
 
 export async function sendConfirmationAction(account, accessToken, confId, confNonce, action) {
   const { steamId, identitySecret } = account;
   requireMobileToken(accessToken, steamId);
-  if (!identitySecret) throw new Error("У аккаунта нет identity_secret для подтверждений.");
+  if (!identitySecret) throw new Error(tr("errNoIdentity"));
   if (!confId || !confNonce || !["allow", "cancel"].includes(action))
-    throw new Error("Некорректное действие подтверждения.");
+    throw new Error(tr("errBadAction"));
   const time = await getSteamTimeForConf();
   const confKey = await generateConfKey(identitySecret, time, action);
   const response = await fetchWithAccountSession(
@@ -538,5 +539,5 @@ export async function sendConfirmationAction(account, accessToken, confId, confN
   );
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const data = await response.json();
-  if (!data.success) throw confirmationResponseError(data, "Ошибка действия.");
+  if (!data.success) throw confirmationResponseError(data, tr("errAction"));
 }

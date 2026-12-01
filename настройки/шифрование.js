@@ -1,3 +1,4 @@
+import { tr } from "./переводы.js";
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 const ITERATIONS = 310000;
@@ -85,10 +86,10 @@ export async function decryptVault(record, password) {
     }
 
     if (!parsed || !Array.isArray(parsed.authenticators)) {
-      throw new Error("Некорректное хранилище");
+      throw new Error(tr("errVaultShape"));
     }
     return parsed;
   } catch (_) {
-    throw new Error("Неверный пароль или повреждённое хранилище.");
+    throw new Error(tr("errVault"));
   }
 }
